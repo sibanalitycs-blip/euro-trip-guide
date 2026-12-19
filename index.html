@@ -379,7 +379,7 @@ const home=()=>{cur=null;theme(HOME);setTab("map");
  <div class="xmas">${xm}</div>
  </div></section>
  <div id="map" role="region" aria-label="Карта маршрута"></div>
- <div class="mapnote" id="mapnote">Линия — схема маршрута по основным дорогам, не навигатор. Подложка: © OpenStreetMap, © CARTO.</div>
+ <div class="mapnote" id="mapnote">Линия — схема маршрута по основным дорогам, не навигатор. Подложка: © участники OpenStreetMap.</div>
  <section class="band"><div class="wrap">
  <h2>План по дням</h2>
  <ol class="days">${DAYS.map(([d,w,id,t,n,km])=>{const c=C.find(x=>x.id===id);return `<li><div class="d">${d}<small>${w}</small></div><div class="w"><a href="#${id}">${t}</a><span>Ночь: ${n}</span></div><div class="km">${km?"≈"+km:"—"}</div><div class="bar"><i style="width:${km/max*100}%;background:${c.th.p}"></i></div></li>`}).join("")}</ol>
@@ -391,7 +391,7 @@ const home=()=>{cur=null;theme(HOME);setTab("map");
  window.scrollTo(0,0);
  if(typeof L==="undefined"){$("map").innerHTML='<p style="padding:20px">Карта не загрузилась: нет подключения к библиотеке карт. План по дням — ниже.</p>';return}
  map=L.map("map",{scrollWheelZoom:false,tap:true}).setView([48.3,12.2],6);
- const tl=L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",attribution:"© OpenStreetMap, © CARTO"}).addTo(map);
+ const tl=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© участники OpenStreetMap"}).addTo(map);
  let errs=0;tl.on("tileerror",()=>{if(++errs===4)$("mapnote").textContent="Подложка карты не загрузилась — показана только схема маршрута. На сайте GitHub Pages карта видна полностью."});
  const line=L.polyline(PATH,{color:"#23495a",weight:4,opacity:.85}).addTo(map);
  L.polyline(PATH,{color:"#ff6f59",weight:2,opacity:.9,dashArray:"6 8"}).addTo(map);
