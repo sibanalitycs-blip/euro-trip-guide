@@ -3,350 +3,451 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Инсбрук: гид по старому городу</title>
-<meta name="claude:search" content="Карманный гид для пешей экскурсии по старому Инсбруку: девять остановок от Триумфальной арки до фуникулёра на Хунгербург. На каждой остановке — что показать, история своими словами, легенда или слух и вопрос для спутников. Есть хронология, отметки пройденного, викторина с ответами по нажатию. Тёмно-красная тирольская палитра с золотом и рисунком Золотой крыши на фоне гор.">
+<title>Гид поездки по Альпам</title>
+<meta name="claude:search" content="Семейный путеводитель по зимней поездке на машине: интерактивная карта маршрута и план по дням, затем отдельная вкладка для каждого города — Цюрих, Давос и Санкт-Мориц, Инсбрук, Зальцбург, Кёнигсзее, Вена, Прага. В каждом городе пешая прогулка по остановкам с рассказом, а также истории, факты, слухи и шутки. У каждой вкладки своя палитра в цветах города.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170b0e);--ink:light-dark(#1d1416,#f3ece8);--mute:light-dark(#6a5a5d,#b9a9ab);--red:#8e1b26;--redd:light-dark(#8e1b26,#e0626c);--gold:#d9a23a;--card:light-dark(#f7f1ef,#241317);--line:light-dark(#e6dad7,#3a2328);--fs:17px}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1d20,#eef0f2);--mute:light-dark(#5d6268,#a9b0b7);--card:light-dark(#f3f4f5,#1e2226);--line:light-dark(#e1e3e6,#30363c);--fs:17px;--p:#23495a;--pi:#fff;--a:#ff6f59;--ai:#2a0e08;--pd:light-dark(#23495a,#8cc3d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
+html{scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0}
-.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:760px;margin:0 auto}
-a{color:var(--redd)}
+h1,h2,h3,h4{font-family:Alegreya,Georgia,serif;line-height:1.08;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+a{color:var(--pd)}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--red);color:#fff;padding-bottom:0;overflow:hidden}
-.hero .wrap{display:grid;gap:14px}
-.hero h1{font-size:clamp(34px,7vw,52px);font-weight:800}
-.hero p{margin:0;max-width:34em;color:#f6dfe1}
-.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600;color:#ffe3a8}
-.cities{display:flex;flex-wrap:wrap;gap:8px}
-.cities span,.cities b{padding:6px 14px;border-radius:18px;font-size:15px;border:1px solid rgba(255,255,255,.35);color:#f6dfe1}
-.cities b{background:#fff;color:var(--red);border-color:#fff}
-.cities span::after{content:" · скоро";opacity:.7;font-weight:400}
-.art{display:block;width:100%;height:auto;margin-top:8px;max-height:46vh}
+.tabs{position:sticky;top:0;z-index:1000;background:var(--p);color:var(--pi);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.tabs .in{display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none}
+.tabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;color:inherit;text-decoration:none;font-weight:700;font-size:15px;border:1px solid color-mix(in srgb,var(--pi) 30%,transparent)}
+.tabs a i{font-style:normal;font-weight:400;opacity:.75;font-size:13px}
+.tabs a[aria-current]{background:var(--pi);color:var(--p);border-color:var(--pi)}
+.tabs a[aria-current] i{opacity:1}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;pointer-events:none;background-image:radial-gradient(circle at 12px 9px,#e63946 4px,transparent 5px),radial-gradient(circle at 36px 9px,#f2c12e 4px,transparent 5px),radial-gradient(circle at 60px 9px,#2a9d8f 4px,transparent 5px),radial-gradient(circle at 84px 9px,#4ea8de 4px,transparent 5px),linear-gradient(to bottom,rgba(40,40,40,.55) 0 2px,transparent 2px);background-size:96px 16px;background-repeat:repeat-x;animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.75}to{opacity:1}}
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2.5px 2.5px at 20px 30px,#fff 60%,transparent),radial-gradient(2px 2px at 90px 110px,#fff 60%,transparent),radial-gradient(3px 3px at 150px 60px,#fff 60%,transparent),radial-gradient(2px 2px at 60px 170px,#fff 60%,transparent),radial-gradient(2.5px 2.5px at 180px 150px,#fff 60%,transparent);background-size:220px 220px;animation:sn 22s linear infinite}
+@keyframes sn{to{background-position:30px 220px}}
+.hero>*{position:relative}
+.xmas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.12);max-width:640px}
+.xmas b{font:800 22px/1.1 Alegreya,Georgia,serif;color:#ffe08a}
+.xmas span{opacity:.95}
+.tree{float:right;width:88px;height:auto;margin:0 0 8px 12px}
+@media(max-width:520px){.tree{width:64px}}
 </style>
-<header class="band hero">
-  <div class="wrap">
-    <h1>Инсбрук за одну прогулку</h1>
-    <p>Девять остановок, у каждой — что показать, что рассказать, одна легенда и вопрос для своих. Читай блок «Рассказать» вслух или пересказывай своими словами: на остановку хватает 3–5 минут.</p>
-    <div class="cities" aria-label="Города поездки"><span>Цюрих</span><b aria-current="page">Инсбрук</b><span>Зальцбург</span><span>Кёнигсзее</span><span>Вена</span></div>
-    <div class="meta"><span>24.12.2026, четверг</span><span>9 остановок</span><span>Старый город и Хофбург</span></div>
-  </div>
-  <svg class="art" viewBox="0 0 800 340" role="img" aria-label="Золотая крыша на фоне заснеженного хребта Нордкетте">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1b26"/><stop offset="1" stop-color="#b94a46"/></linearGradient>
-      <linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c88a1f"/></linearGradient>
-    </defs>
-    <rect width="800" height="340" fill="url(#sky)"/>
-    <path d="M0 210 L90 120 L150 160 L230 70 L300 140 L360 100 L440 170 L520 80 L600 150 L680 95 L800 170 L800 340 L0 340Z" fill="#d98c86" opacity=".55"/>
-    <path d="M0 230 L70 170 L130 200 L210 120 L280 190 L350 150 L420 205 L500 135 L580 195 L660 145 L740 200 L800 180 L800 340 L0 340Z" fill="#f4e9e7"/>
-    <path d="M210 120 L240 150 L222 148 L205 165 L190 140Z M500 135 L528 163 L510 160 L492 176 L480 152Z M660 145 L690 172 L670 170 L652 182 L640 162Z" fill="#c9b3b2"/>
-    <rect x="0" y="250" width="800" height="90" fill="#5a1119"/>
-    <g>
-      <rect x="250" y="250" width="300" height="90" fill="#efe2d3"/>
-      <rect x="250" y="250" width="300" height="12" fill="#d8c5b0"/>
-      <path d="M318 150 L400 82 L482 150Z" fill="url(#au)"/>
-      <path d="M400 82 L482 150 L440 150Z" fill="#b5781a" opacity=".55"/>
-      <g stroke="#a86a14" stroke-width="1.4" opacity=".55">
-        <path d="M340 132 H460 M356 118 H444 M372 104 H428 M388 92 H412"/>
-      </g>
-      <rect x="326" y="150" width="148" height="44" fill="#f7eadb"/>
-      <rect x="326" y="194" width="148" height="6" fill="#8e1b26"/>
-      <g fill="#7b5a3a"><rect x="340" y="160" width="22" height="26" rx="10"/><rect x="389" y="160" width="22" height="26" rx="10"/><rect x="438" y="160" width="22" height="26" rx="10"/></g>
-      <rect x="326" y="200" width="148" height="50" fill="#efe2d3"/>
-      <g fill="#d8c5b0"><rect x="334" y="208" width="30" height="34"/><rect x="371" y="208" width="30" height="34"/><rect x="408" y="208" width="30" height="34"/><rect x="445" y="208" width="22" height="34"/></g>
-      <g fill="#5a1119"><rect x="270" y="270" width="26" height="40"/><rect x="504" y="270" width="26" height="40"/><path d="M368 340 V290 a32 32 0 0 1 64 0 V340Z"/></g>
-    </g>
-    <g fill="#fff" opacity=".85"><circle cx="60" cy="40" r="2"/><circle cx="150" cy="80" r="2.4"/><circle cx="260" cy="30" r="1.8"/><circle cx="560" cy="50" r="2.2"/><circle cx="640" cy="22" r="1.6"/><circle cx="720" cy="70" r="2.4"/><circle cx="100" cy="120" r="1.6"/><circle cx="600" cy="110" r="1.8"/><circle cx="330" cy="60" r="1.5"/><circle cx="760" cy="30" r="1.8"/></g>
-    <text x="400" y="74" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="13" fill="#ffe3a8">2 657 позолоченных черепиц</text>
-  </svg>
-</header>
+<nav class="tabs" aria-label="Карта и города"><div class="in" id="tabs"></div></nav>
+
+<main id="view"><section class="band"><div class="wrap"><h1>Гид поездки 23.12 — 01.01</h1><p>Загружаю карту маршрута…</p></div></section></main>
 
 <style>
-.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.nav .in{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none;align-items:center}
-.nav a,.nav button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 12px;border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line)}
-.nav a.done{background:var(--red);color:#fff;border-color:var(--red)}
-.nav .sz{margin-left:auto}
+.hero{background:var(--p);color:var(--pi);overflow:hidden}
+.hero .wrap{max-width:1100px}
+.hero h1{font-size:clamp(32px,6.5vw,50px);font-weight:800;margin-bottom:8px}
+.hero p{margin:0 0 10px;max-width:38em;opacity:.92}
+.hero .when{font-weight:700;margin-bottom:8px;color:var(--ah)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px;font-weight:600}
+.facts b{font:800 26px/1 Alegreya,Georgia,serif;display:block;color:var(--ah)}
+#map{height:min(58vh,560px);min-height:320px;width:100%;background:light-dark(#e9eef0,#1d2a30)}
+.mapnote{font-size:13px;color:var(--mute);padding:6px max(5vw,16px) 0;max-width:1100px;margin:0 auto}
+.pin{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 17px Alegreya,Georgia,serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.leaflet-popup-content{font:15px/1.45 "Source Sans 3",system-ui,sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-size:17px}
+.leaflet-popup-content a.go{display:inline-flex;align-items:center;min-height:36px;margin-top:8px;padding:0 14px;border-radius:18px;background:#23495a;color:#fff;text-decoration:none;font-weight:700}
+.days{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.days li{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.2em;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card)}
+.days .d{font-weight:700}.days .d small{display:block;font-weight:400;color:var(--mute)}
+.days .w a{font-weight:700;text-decoration:none}
+.days .w span{display:block;font-size:15px;color:var(--mute)}
+.days .km{text-align:right;font-weight:700}
+.days .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.days .bar i{display:block;height:100%;border-radius:3px}
+.note{display:grid;gap:10px;padding:0;margin:16px 0 0;list-style:none}
+.note li{padding:12px 14px;border-radius:10px;background:var(--card)}
+.note b{color:var(--pd)}
+h2{font-size:clamp(26px,5vw,38px);margin-bottom:14px}
 </style>
-<nav class="nav" aria-label="Разделы">
-  <div class="in" id="chips">
-    <a href="#start">Старт</a>
-    <a href="#history">История</a>
-    <a href="#legends">Слухи</a>
-    <a href="#quiz">Викторина</a>
-    <button class="sz" id="minus" aria-label="Уменьшить шрифт">A−</button>
-    <button id="plus" aria-label="Увеличить шрифт">A+</button>
-  </div>
-</nav>
 
 <style>
-.prog{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.bar{flex:1;height:10px;border-radius:5px;background:var(--card);overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);scrollbar-width:none;align-items:center}
+.chips a,.chips button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 12px;border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.chips a.done{background:var(--p);color:var(--pi);border-color:var(--p)}
+.chips .sz{margin-left:auto}
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.pbar{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--pi) 25%,transparent);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--a)}
 .tips{display:grid;gap:10px;padding:0;margin:0;list-style:none}
 .tips li{padding:12px 14px;background:var(--card);border-radius:10px}
-.tips b{color:var(--redd)}
-h2{font-size:clamp(28px,5vw,40px);margin-bottom:14px}
-</style>
-<section class="band" id="start">
-  <div class="wrap">
-    <div class="prog"><div class="bar"><i id="pbar"></i></div><b id="ptxt">0 из 9</b></div>
-    <h2>Как вести экскурсию</h2>
-    <ul class="tips">
-      <li><b>Порядок.</b> Арка → колонна Святой Анны → Золотая крыша → башня и гостиницы → собор → мост → Хофбург → Хофкирхе → Хофгартен и фуникулёр.</li>
-      <li><b>На каждой остановке</b> сначала «Покажи» (куда смотреть), потом «Рассказать», в конце вопрос спутникам. Ответ спрятан — открой после догадок.</li>
-      <li><b>24.12 днём</b> открыт рождественский рынок на Мария-Терезиен-штрассе (11:00–15:00) и на Хунгербурге (12:00–15:00); рынок в старом городе работает только до 23.12. Время работы музеев и церквей в сочельник может быть сокращено — проверь утром.</li>
-      <li><b>Метки.</b> «Факт» — проверено по источникам внизу. «Легенда» и «Слух» — так рассказывают, но доказательств нет.</li>
-    </ul>
-  </div>
-</section>
-
-<style>
-#history{background:var(--card)}
-.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--gold);display:grid;gap:12px}
+.tips b{color:var(--pd)}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tog button,.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--pd);background:transparent;color:var(--pd);font-weight:700}
+.tog button[aria-pressed=true],.btn.on{background:var(--p);color:var(--pi);border-color:var(--p)}
+.legend{font-size:15px;color:var(--mute);margin:12px 0 0}
+.hist{background:var(--card)}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--a);display:grid;gap:12px}
 .tl li{padding-left:16px;position:relative}
-.tl li::before{content:"";position:absolute;left:-9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--red);border:3px solid var(--card)}
-.tl b{font-family:Alegreya,Georgia,serif;font-size:21px;color:var(--redd);display:block;line-height:1.2}
-</style>
-<section class="band" id="history">
-  <div class="wrap">
-    <h2>Город, выросший у моста</h2>
-    <p>Название говорит само: Innsbruck — «мост через Инн», по-латыни Oenipons. Сначала тут была переправа монастыря Вильтен, потом мост и рынок у дороги через Бреннер — главный путь из Германии в Италию. Пошлины с этой дороги сделали город богатым.</p>
-    <ol class="tl" id="tl"></ol>
-  </div>
-</section>
-
-<style>
+.tl li::before{content:"";position:absolute;left:-9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--p);border:3px solid var(--card)}
+.tl b{font:700 20px/1.2 Alegreya,Georgia,serif;color:var(--pd);display:block}
 .stop{border-top:1px solid var(--line)}
+.stop[hidden]{display:none}
 .sh{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
-.num{flex:none;width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 24px Alegreya,Georgia,serif}
-.sh h2{font-size:clamp(26px,5vw,36px);margin:2px 0 4px}
+.num{flex:none;width:48px;height:48px;border-radius:50%;background:var(--p);color:var(--pi);display:grid;place-items:center;font:800 24px Alegreya,Georgia,serif}
+.sh h3{font-size:clamp(25px,5vw,34px);margin:2px 0 4px}
 .sh .sub{color:var(--mute);font-size:15px}
 .look{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 14px}
-.look b,.say>b{color:var(--redd);display:block;margin-bottom:4px}
+.look b,.say>b{color:var(--pd);display:block;margin-bottom:4px}
 .say p{margin:0 0 12px}
-.hook{border-left:4px solid var(--gold);padding:10px 14px;margin:14px 0;background:light-dark(#fff8e8,#2c1d12);border-radius:0 10px 10px 0}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:10px;background:var(--gold);color:#2a1a00;margin-right:6px}
-.ask{display:grid;gap:8px;margin-top:10px}
-.ask details{background:var(--card);border-radius:12px;padding:10px 14px}
-.ask summary{font-weight:700;cursor:pointer;min-height:28px}
+.hook{border-left:4px solid var(--a);padding:10px 14px;margin:14px 0 0;background:color-mix(in srgb,var(--a) 12%,var(--bg));border-radius:0 10px 10px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:10px;background:var(--a);color:var(--ai);margin-right:6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.btn{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--red);background:transparent;color:var(--redd);font-weight:700}
-.btn.on{background:var(--red);color:#fff}
 .btn.next{margin-left:auto;text-decoration:none;display:inline-flex;align-items:center;border-color:var(--line);color:var(--ink)}
+.more{background:var(--p);color:var(--pi)}
+.more h2{color:var(--pi)}
+.more .wrap{max-width:1100px}
+.mg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mg article{background:color-mix(in srgb,var(--pi) 10%,transparent);border-radius:14px;padding:16px}
+.mg h4{font-size:22px;margin:8px 0 6px}
+.mg p{margin:0;opacity:.95}
+.mf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.mf button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid color-mix(in srgb,var(--pi) 40%,transparent);background:transparent;color:var(--pi);font-weight:700}
+.mf button[aria-pressed=true]{background:var(--pi);color:var(--p)}
+.src{font-size:15px}
+.src ul{padding-left:20px;margin:0}
+.src li{margin-bottom:4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.mt{display:block;width:100%;height:auto;max-height:90px;margin-top:10px}
 </style>
-<main id="stops"></main>
 
-<style>
-#legends{background:var(--red);color:#fff}
-#legends h2{color:#fff}
-.lg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));max-width:1100px;margin:0 auto}
-.lg article{background:rgba(255,255,255,.09);border-radius:14px;padding:16px}
-.lg h3{font-size:23px;margin-bottom:6px;color:#ffe3a8}
-.lg p{margin:0 0 8px;color:#fbe9ea}
-#legends .wrap{max-width:1100px}
-</style>
-<section class="band" id="legends">
-  <div class="wrap">
-    <h2>Легенды и слухи</h2>
-    <p style="color:#f6dfe1;margin-top:0">Для паузы за глинтвейном. Помечено, где правда, а где красивая история.</p>
-  </div>
-  <div class="lg" id="lg"></div>
-</section>
-
-<style>
-.q{display:grid;gap:10px;counter-reset:q}
-.q details{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.q summary{font-weight:700;cursor:pointer;list-style:none;min-height:28px}
-.q summary::before{counter-increment:q;content:counter(q) ". ";color:var(--redd)}
-.q p{margin:8px 0 0}
-</style>
-<section class="band" id="quiz">
-  <div class="wrap">
-    <h2>Викторина на вечер</h2>
-    <p>Задай вопросы за ужином. Нажми на вопрос, чтобы увидеть ответ.</p>
-    <div class="q" id="q"></div>
-  </div>
-</section>
-
-<style>
-#src{background:var(--card);font-size:15px}
-#src h2{font-size:28px}
-#src ul{padding-left:20px;margin:0}
-#src li{margin-bottom:4px}
-.reset{margin-top:16px}
-</style>
-<footer class="band" id="src">
-  <div class="wrap">
-    <h2>Источники</h2>
-    <ul>
-      <li><a href="https://www.innsbruck.info/sehenswuerdigkeiten/geschichte/interaktive-zeittafel.html">Innsbruck Tourismus — хронология города</a></li>
-      <li><a href="https://innsbruck.gv.at/en/freizeit/kultur/museen-stadtarchiv/museum-goldenes-dachl">Город Инсбрук — музей Золотой крыши</a></li>
-      <li><a href="https://www.innsbruck.info/blog/de/menschen-geschichten/bianca-maria-sforza-die-vergessene-kaiserin/">Блог Innsbruck.info — Бьянка Мария Сфорца</a></li>
-      <li><a href="https://www.innsbruck.info/blog/de/kunst-kultur/strassennamen-sind-die-visitenkarten-unserer-stadt/">Innsbruck.info — свадьба и смерть 1765 года</a></li>
-      <li><a href="https://www.innsbruck.info/sehenswuerdigkeiten/i/kaiserliche-hofburg.html">Innsbruck.info — Хофбург</a></li>
-      <li><a href="https://habsburger.net/en/partner/locations/hofkirche-court-church">Habsburger.net — Хофкирхе</a></li>
-      <li><a href="https://www.innsbruck.info/blog/de/kunst-kultur/innsbrucker-dom-feiert-300-jahre/">Innsbruck.info — 300 лет собору</a></li>
-      <li><a href="https://www.goldeneradler.com/en/stories/">Гостиница «Золотой орёл» — история дома</a></li>
-      <li><a href="https://www.innsbruck.info/blog/de/kunst-kultur/wolfgang-amadeus-mozart-im-palais-trapp/">Innsbruck.info — Моцарт в Палаццо Трапп</a></li>
-      <li><a href="https://www.innsbruck.info/blog/de/menschen-geschichten/die-martinswand-wo-kaiser-max-rande-seines-grabes-stand/">Innsbruck.info — Максимилиан на Мартинсванд</a></li>
-      <li><a href="https://www.schlossambras-innsbruck.at/en/discovering-the-castle/ferdinand-philippine">Замок Амбрас — Фердинанд и Филиппина</a></li>
-    </ul>
-    <button class="btn reset" id="reset">Сбросить отметки</button>
-  </div>
-</footer>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const TL=[
- ["около 1180","Графы Андекс ставят мост через Инн и рынок; при нём строят церковь Святого Якова."],
- ["1239","Город получает грамоту с городскими правами."],
- ["1363","Графиня Маргарита Маульташ передаёт Тироль Габсбургам."],
- ["1420","Герцог Фридрих IV переносит резиденцию из Мерана в Инсбрук."],
- ["1500","Достроен эркер с Золотой крышей для Максимилиана I."],
- ["1553–1563","Строят Хофкирхе с бронзовыми «Чёрными людьми»."],
- ["1703","Баварцы уходят из Тироля в день Святой Анны — позже ставят колонну."],
- ["1765","Свадьба сына Марии Терезии и внезапная смерть её мужа — появляется Триумфальная арка."],
- ["1809","Андреас Хофер бьёт войска Наполеона и баварцев на горе Бергизель."],
- ["1964 и 1976","Инсбрук дважды принимает зимние Олимпийские игры."]
+const DAYS=[
+["23.12","Ср","zurich","Прилёт, вечерний Цюрих","Цюрих",0],
+["24.12","Чт","davos","Давос → Санкт-Мориц","Санкт-Мориц",220],
+["25.12","Пт","innsbruck","Инсбрук днём → Зальцбург к 16:00","Зальцбург",375],
+["26.12","Сб","koenigssee","Утро в Зальцбурге, днём Кёнигсзее","Зальцбург",60],
+["27.12","Вс","vienna","Зальцбург → Вена","Вена",300],
+["28.12","Пн","vienna","Вена целиком","Вена",0],
+["29.12","Вт","prague","Утро в Вене → Прага","Прага",330],
+["30.12","Ср","prague","Прага целиком","Прага",0],
+["31.12","Чт","zurich","Прага → Цюрих, Новый год","Цюрих",700],
+["01.01","Пт","zurich","Свободный день","—",0]];
+
+const PATH=[[47.3769,8.5417],[47.12,9.31],[46.967,9.555],[46.8027,9.836],[46.869,9.88],[46.77,10.08],[46.698,10.093],[46.61,9.99],[46.534,9.872],[46.4908,9.8355],[46.534,9.872],[46.61,9.99],[46.698,10.093],[46.797,10.298],[46.884,10.46],[47.139,10.566],[47.236,10.74],[47.2692,11.4041],[47.583,12.17],[47.857,12.12],[47.8095,13.055],[47.594,12.986],[47.8095,13.055],[48.306,14.286],[48.204,15.62],[48.2082,16.3738],[48.805,16.64],[49.195,16.608],[49.396,15.59],[50.0755,14.4378],[49.738,13.373],[49.013,12.1],[48.137,11.575],[47.546,9.684],[47.424,9.376],[47.3769,8.5417]];
+
+const C=[
+{id:"zurich",n:"Цюрих",d:"23.12 и 31.12",i:"1",ll:[47.3769,8.5417],
+th:{p:"#0a5ca8",pi:"#ffffff",a:"#8fd0ff",ai:"#062b4f",pd:"light-dark(#0a5ca8,#8fd0ff)",ah:"#bfe6ff"},
+when:"23.12, среда, вечер после прилёта · 31.12 — Новый год",
+intro:"Цюрих вырос на холме Линденхоф у реки Лиммат. Римская таможня, дворец Каролингов, монастырь, которым правили принцессы, Реформация Цвингли, Ленин и дадаисты на одной улице. Прогулка около 2 часов — вечером 23.12 или днём 01.01.",
+facts:[["2 ч","прогулка"],["7","остановок"],["8,7 м","циферблат Святого Петра"]],
+tips:["<b>Порядок:</b> Банхофштрассе → Линденхоф → церковь Святого Петра → Фраумюнстер → Вассеркирхе → Гроссмюнстер → Нидердорф и Шпигельгассе.","<b>31.12:</b> новогодний салют над озером — около 00:20–00:40, место на набережной занимайте заранее.","<b>Гроссмюнстер</b> на ремонте с 2025 по 2029 год — часть интерьера или башни может быть закрыта."],
+tl:[["около 300","По легенде, здесь казнены Феликс и Регула — будущие покровители города."],["IX век","На Линденхофе стоит дворец Каролингов."],["853","Людовик Немецкий основывает Фраумюнстер, аббатисы — его дочери."],["1292","По легенде, женщины Цюриха в доспехах отпугивают Габсбурга."],["1351","Цюрих вступает в Швейцарский союз."],["1519","Цвингли начинает Реформацию в Гроссмюнстере."],["1917","Ленин уезжает в Россию с Шпигельгассе, 14."]],
+stops:[
+{t:"Банхофштрассе",s:"Улица на месте лягушачьего рва",look:"Иди от вокзала к озеру: банки, ювелиры, часовые магазины. В конце улицы откроется озеро и горы.",
+say:["Улицу проложили в XIX веке на месте засыпанного городского рва — его называли «лягушачьим». Сейчас это одна из самых дорогих торговых улиц мира.","Банкиры здесь соседствуют с часовщиками: музей часов на Банхофштрассе, 31, хвастается одними из самых маленьких часов в мире."],
+hook:["Слух","Под улицей будто бы лежат хранилища банков с тоннами золота. Банки молчат — что только подогревает слух."],short:1},
+{t:"Линденхоф",s:"Холм, с которого начался город",look:"Площадка с липами над Лимматом. Напротив — университет и Гроссмюнстер. На фонтане — женщина в доспехах.",
+say:["Здесь стоял римский пост Турикум — отсюда имя города. В IX веке — дворец Каролингов, позже его расширил император Генрих III.","Фонтан Хедвиг поставлен в 1912 году в память о легенде 1292 года."],
+hook:["Легенда","В 1292 году город осадил герцог Альбрехт Габсбург. Мужчины были разбиты, и женщины Цюриха надели доспехи и вышли на Линденхоф. Герцог решил, что город по-прежнему хорошо защищён, и ушёл."],short:1},
+{t:"Церковь Святого Петра",s:"Самый большой церковный циферблат Европы",look:"Подними голову: циферблат около 8,7 метра, минутная стрелка почти 6 метров.",
+say:["Старейший приход Цюриха — фундамент IX века виден под хором. Нынешний неф освятили в 1706 году: первая церковь, построенная в городе после Реформации.","До 1911 года на башне жил пожарный сторож и следил, не горит ли город."],
+hook:["Факт","Циферблат такой большой, что его видно с озера — лодочникам это было важнее красоты."]},
+{t:"Фраумюнстер",s:"Монастырь принцесс и окна Шагала",look:"Если открыто, зайди в хор: пять витражей Марка Шагала и окно Аугусто Джакометти.",
+say:["Монастырь основал в 853 году король Людовик Немецкий, первыми аббатисами были его дочери Хильдегарда и Берта. Аббатисы долго были фактическими правительницами города и чеканили монету.","Последняя аббатиса, Катарина фон Циммерн, в 1524 году сама передала монастырь городу — Реформация прошла здесь без крови.","Витражи Шагал сделал в начале 1970-х, когда ему было за восемьдесят."],
+hook:["Легенда","Принцессам по ночам являлся олень со светящимися рогами и вёл их к месту, где должен стоять храм."],short:1},
+{t:"Вассеркирхе",s:"Место казни Феликса и Регулы",look:"Небольшая готическая церковь у самой воды — когда-то здесь был остров.",
+say:["По легенде, около 300 года здесь казнили брата и сестру Феликса и Регулу — христиан из римского легиона. После казни они взяли свои головы в руки, поднялись на холм, где сейчас Гроссмюнстер, и только там легли.","С тех пор три фигуры с головами в руках — на печатях города."],
+hook:["Факт","После Реформации католики тайно вывезли реликвии святых из Цюриха."]},
+{t:"Гроссмюнстер",s:"Карл Великий и Цвингли",look:"Две башни — символ города. На одной сидит Карл Великий (оригинал статуи — в крипте).",
+say:["По легенде, на охоте конь Карла Великого остановился над могилой Феликса и Регулы, и император основал здесь собор.","С 1519 года проповедником был Ульрих Цвингли. Отсюда пошла швейцарская Реформация: иконы и украшения убрали, поэтому внутри так строго.","На башню Карла — 187 ступеней, сверху вид на город и озеро."],
+hook:["Факт","Бронзовые двери — Отто Мюнх, 1939 и 1950 годы; окна из агата — Зигмар Польке, 2009 год."],short:1},
+{t:"Шпигельгассе",s:"Ленин и дадаисты по соседству",look:"Узкая улица в Нидердорфе. На доме № 14 — табличка о Ленине. Чуть ниже — Кабаре Вольтер.",
+say:["Во время Первой мировой Ленин с Надеждой Крупской около года жил на Шпигельгассе, 14. Отсюда в апреле 1917 года он уехал в Россию.","В 1916 году в нескольких шагах открылось Кабаре Вольтер — здесь родился дадаизм."],
+hook:["Слух","Заходил ли Ленин в Кабаре Вольтер, неизвестно. Отсюда шутка, что он втайне был дадаистом."]}],
+more:[["История","Аббатиса, которая отдала город","Катарина фон Циммерн в 1524 году без борьбы передала монастырь и власть городскому совету — и избавила Цюрих от войны за веру."],["Легенда","Безголовые святые","Феликс и Регула прошли с головами в руках от реки до холма — поэтому Гроссмюнстер стоит именно там."],["Факт","Город начинался с таможни","Турикум был римским постом, где брали пошлину с товаров на Лиммате. С тех пор Цюрих и живёт деньгами."],["Слух","Золото под ногами","Говорят, под Банхофштрассе — банковские хранилища с золотом. Проверить не дадут."],["Шутка","Опоздать нельзя","С циферблатом в 8,7 метра опоздать в Цюрихе можно только специально."],["Шутка","Самая быстрая Реформация","Цвингли убрал из собора всё лишнее. Швейцарцы до сих пор так делают с кухней: минимализм у них с XVI века."]],
+src:[["Zürich Tourismus — Гроссмюнстер","https://www.zuerich.com/de/besuchen/sehenswuerdigkeiten/grossmuenster-das-wahrzeichen-von-zuerich"],["Исторический словарь Швейцарии — Цюрих","https://hls-dhs-dss.ch/de/articles/000171"],["Zürich Tourismus — Ленин в Цюрихе","https://www.zuerich.com/de/lenin"],["Landesmuseum — «Einfach Zürich»","https://www.landesmuseum.ch/landesmuseum/ihr-besuch/schulen/dauerausstellungen/einfach-zuerich/ez_ausstellungsinhalte.pdf"]]},
+
+{id:"davos",n:"Давос и Санкт-Мориц",d:"24.12",i:"2",ll:[46.65,9.84],
+th:{p:"#0b6477",pi:"#ffffff",a:"#f2b632",ai:"#2a1a00",pd:"light-dark(#0b6477,#6fd0e0)",ah:"#f2b632"},
+when:"24.12, четверг, сочельник · ≈220 км",
+intro:"День в дороге по Граубюндену. Давос — самый высокогорный город Европы, курортом его сделали больные туберкулёзом. Санкт-Мориц изобрёл зимний туризм на спор. Истории удобно читать в машине, прогулки короткие — по полчаса–часу.",
+facts:[["1560 м","высота Давоса"],["1864","пари Бадрутта"],["5,5°","наклон башни"]],
+tips:["<b>Давос → Энгадин:</b> автопоезд Вереина Клостерс–Сальяйнс ходит с 5:20 до 0:20, около 39 CHF за машину. Перевал Флюэла закрывается на зиму с первых выходных января.","<b>Сочельник:</b> ужин в Санкт-Морице бронируй заранее — 24.12 многие рестораны работают по особому меню.","<b>В Давосе 26–31.12</b> идёт хоккейный Кубок Шпенглера, но вы проезжаете раньше."],
+tl:[["1853","Врач Александр Шпенглер приезжает в Давос."],["1864","Йоханнес Бадрутт заключает пари с англичанами."],["1865","В Давос приезжают первые двое больных туберкулёзом."],["1879","В «Кульме» загорается первый в Швейцарии электрический свет."],["1912","Томас Манн навещает жену в давосском санатории."],["1923","Первый Кубок Шпенглера."],["1928 и 1948","Две зимние Олимпиады в Санкт-Морице."]],
+stops:[
+{t:"Давос: город-санаторий",s:"Как беглый революционер придумал курорт",look:"Главная улица Давос-Плац. Обрати внимание на дома с плоскими крышами и длинными балконами — бывшие санатории, где больные лежали на солнце.",
+say:["Александр Шпенглер участвовал в революции 1848 года в Мангейме, бежал в Швейцарию и выучился на врача в Цюрихе. В 1853 году его отправили сельским врачом в глухую деревню Давос.","Он заметил, что местные почти не болеют туберкулёзом. Зимой 1865 года к нему приехали первые двое больных — после девяти часов на санях. Через несколько десятилетий здесь были сотни тысяч ночёвок за сезон.","Лечение: солнце на террасах, сон и вельтлинское вино."],
+hook:["Факт","Давос называет себя самым высокогорным городом Европы: около 1560 метров."],short:1},
+{t:"Тропа Томаса Манна",s:"Где родилась «Волшебная гора»",look:"Тропа 2,8 км от Вальдотеля (1600 м) к Шацальпу (1880 м), на ней десять табличек с цитатами. Можно пройти короткий участок или подняться на Шацальп фуникулёром.",
+say:["В 1912 году жена Томаса Манна, Катя, лечилась в Лесном санатории — сейчас это Вальдотель. Манн приехал её навестить и увидел мир, где тысячи людей годами живут «наверху» по расписанию градусника.","Он задумал новеллу, а вышел роман на тысячу страниц — «Волшебная гора», 1924 год. Ганс Касторп приезжает к кузену на три недели и остаётся на семь лет."],
+hook:["Факт","Жители Давоса на роман обиделись: курорт в книге — место, где люди не выздоравливают, а застревают."]},
+{t:"Дорога в Энгадин",s:"Конан Дойл на лыжах",look:"Через Клостерс — на автопоезд Вереина: около 18 минут в тоннеле под горами, и вы в долине Энгадин.",
+say:["В 1899 году Артур Конан Дойл написал статью о лыжах в Давосе — он одним из первых прошёл на лыжах через перевал и сделал этот спорт модным в Британии.","Кёрлинг, скелетон и бобслей сюда привезли британские гости в 1880-х."],
+hook:["Факт","Бобслейная трасса Санкт-Мориц–Селерина каждую зиму заново строится изо льда и снега."]},
+{t:"Санкт-Мориц: отель «Кульм»",s:"Пари, с которого начался зимний туризм",look:"Отель «Кульм» над озером. Напротив — уличный фонарь в память о первом электрическом свете и бюст Йоханнеса Бадрутта.",
+say:["Осенью 1864 года хозяин гостиницы Йоханнес Бадрутт сидел у камина с четырьмя англичанами и поспорил: если зимой им здесь не понравится, он оплатит всю их поездку.","Англичане приехали на Рождество и уехали после Пасхи — загорелые и довольные. Так появились первые зимние туристы в Альпах.","В июле 1879 года в «Кульме» загорелся первый в Швейцарии постоянный электрический свет — Бадрутт построил для этого собственную электростанцию."],
+hook:["Расхождение","Дата первого света в источниках разная: 1878 или 1879 год. Город и табличка называют июль 1879-го."],short:1},
+{t:"Падающая башня",s:"Наклон больше, чем в Пизе",look:"Башня высотой 33 метра напротив «Кульма» — всё, что осталось от церкви Святого Маврикия, разобранной в 1890 году.",
+say:["Склон под башней медленно ползёт, и она наклонилась на 5,5 градуса. У Пизанской башни — около 4.","Город назван по святому Маврикию — из того же римского легиона, что, по легенде, Феликс и Регула из Цюриха."],
+hook:["Факт","Санкт-Мориц, Инсбрук и Лейк-Плэсид — три города, дважды принимавших зимнюю Олимпиаду. Завтра вы будете в Инсбруке."],short:1}],
+more:[["История","Самое выгодное пари","Бадрутт рисковал оплатой одной поездки, а выиграл целую отрасль — зимний туризм Альп."],["Факт","Лечение вином","Шпенглер прописывал больным солнце, сон и вельтлинское вино."],["Факт","Три недели и семь лет","Манн приехал в Давос ненадолго, как и его герой. Роман вырос до тысячи страниц."],["Слух","Обида на Манна","Говорят, давосские отельеры долго не упоминали «Волшебную гору» в рекламе. Теперь по ней водят экскурсии."],["Шутка","Рецепт, который хочется перевыполнить","Давос — единственный курорт, где больным прописывали вино. Пациенты лечились добросовестно."],["Шутка","Отпуск по-давосски","Ганс Касторп приехал на три недели, остался на семь лет. Следите за датой выезда из отеля."]],
+src:[["Davos — портрет города","https://www.davos.ch/en/information/portrait-image/davos"],["Davos — Шпенглер и целебный климат","https://davos.ch/en/information/portrait-image/storybook/alexander-spengler-the-healing-climate"],["Graubünden — Давос и «Волшебная гора»","https://www.graubuenden.ch/de/graubuenden/regionen/davos-klosters/zauberberg"],["Kulm Hotel — история","https://www.kulm.com/en/hotel/"],["Исторический словарь Швейцарии — Санкт-Мориц","https://hls-dhs-dss.ch/de/articles/001543"]]},
+
+{id:"innsbruck",n:"Инсбрук",d:"25.12",i:"3",ll:[47.2692,11.4041],
+th:{p:"#8e1b26",pi:"#ffffff",a:"#e3ad45",ai:"#2a1a00",pd:"light-dark(#8e1b26,#ef7a83)",ah:"#f1c36a"},
+when:"25.12, пятница, Рождество · примерно 11:00–14:00",
+intro:"Город назван по мосту через Инн. Здесь жил Максимилиан I, гуляла свадьба сына Марии Терезии, Андреас Хофер бил Наполеона. Полная прогулка — 9 остановок, около 3 часов. Если опаздываете из-за снега, включи короткую версию: 4 остановки, около 1,5 часа.",
+facts:[["2 657","золотых черепиц"],["28","«Чёрных людей»"],["3 ч / 1,5 ч","полная / короткая"]],
+tips:["<b>Порядок:</b> Арка → колонна Святой Анны → Золотая крыша → башня и гостиницы → собор → мост → Хофбург → Хофкирхе → Хофгартен и Хунгербург.","<b>25.12 рынки:</b> в старом городе рынок закрыт (работал до 23.12). Открыт рынок на Мария-Терезиен-штрассе — в праздники как обычно, 11:00–21:00, и на Хунгербурге (до 06.01).","<b>В праздник</b> часы музеев и церквей могут быть сокращены — проверь утром."],
+tl:[["около 1180","Графы Андекс ставят мост через Инн и рынок."],["1239","Город получает грамоту с городскими правами."],["1363","Маргарита Маульташ передаёт Тироль Габсбургам."],["1420","Фридрих IV переносит резиденцию из Мерана."],["1500","Достроен эркер с Золотой крышей."],["1553–1563","Строят Хофкирхе."],["1703","Баварцы уходят в день Святой Анны."],["1765","Свадьба сына Марии Терезии и смерть её мужа."],["1809","Андреас Хофер на Бергизеле."],["1964 и 1976","Две зимние Олимпиады."]],
+stops:[
+{t:"Триумфальная арка",s:"Свадьба и похороны в одном камне",look:"Встань с южной стороны, потом обойди арку на север: на одной стороне радостные медальоны молодых, на другой — траурные.",
+say:["Август 1765 года. Мария Терезия женит сына Леопольда, будущего императора, на испанской принцессе Марии Луизе. Свадьба 5 августа, около двух тысяч знатных гостей, праздник на недели.","18 августа, после театра, внезапно умирает муж Марии Терезии, император Франц I Стефан. Праздник обрывается.","Поэтому у арки две стороны: южная свадебная, северная траурная. Мария Терезия до конца жизни носила траур."],
+hook:["Факт","Комнату в Хофбурге, где умер Франц Стефан, императрица превратила в часовню."]},
+{t:"Колонна Святой Анны",s:"Война, которая закончилась в именины",look:"Посреди Мария-Терезиен-штрассе. Наверху Дева Мария, ниже святые. Обернись на север: над крышами хребет Нордкетте.",
+say:["1703 год, война за испанское наследство. Бавария вторгается в Тироль, крестьянское ополчение её выбивает.","Последние баварцы уходят 26 июля — в день Святой Анны. В 1706 году здесь ставят мраморную колонну.","Через сто лет Андреас Хофер снова будет воевать с баварцами и французами."],
+hook:["Факт","Самая известная открытка Инсбрука — этот вид: колонна, улица и горы."]},
+{t:"Золотая крыша",s:"Император, две жены и «Фридль с пустым карманом»",look:"Встань по центру площади. Под крышей рельефы: Максимилиан с двумя жёнами, он же с советником и шутом, по бокам танцоры-мориски.",
+say:["2 657 медных черепиц, позолоченных огнём. Эркер построил Николаус Туринг для Максимилиана I в 1497–1500 годах, к свадьбе с Бьянкой Марией Сфорца.","Слева Бьянка Мария с яблоком, справа — первая жена, Мария Бургундская. Её Максимилиан любил: она погибла в 25 лет, упав с лошади. Вторую взял ради приданого, и миланские деньги, по одной версии, пошли на эту крышу.","Вскоре он жаловался на «посредственный ум» Бьянки, детей не было, её прозвали «забытой императрицей».","Дом — «Новый двор» Фридриха IV. Прозвище «Фридль с пустым карманом»: на Констанцском соборе он поддержал не того папу и лишился владений."],
+hook:["Легенда","Будто Фридрих IV позолотил крышу, чтобы доказать, что богат. Неверно: крышу построил Максимилиан через 60 лет. Зато про Максимилиана около 1500 года ходили слухи, что он разорён."],short:1},
+{t:"Башня и гостиницы",s:"Тюрьма, Моцарт, Гёте и речь Хофера",look:"Рядом дом Хельблинга с лепниной и Городская башня. «Золотой орёл» — Херцог-Фридрих-штрассе, 6. «Белый крест» — № 31.",
+say:["Городская башня — середина XV века, около 51 метра. Внизу была тюрьма, наверху пожарный сторож. Наверх — 133 ступени.","«Золотой орёл» ведёт историю с 1390 года. 8 сентября 1786 года здесь обедал Гёте по дороге в Италию. 15 августа 1809 года из окна Андреас Хофер обратился к горожанам: «Я вас не брошу, так же верно, как меня зовут Андреас Хофер».","В «Белом кресте» в декабре 1769 года жил 13-летний Моцарт с отцом. 17 декабря он дал концерт у графа Кюнигля — единственный свой концерт в Тироле."],
+hook:["Факт","Цитата Хофера выбита на камне под аркадой «Золотого орла» — найдите её."],short:1},
+{t:"Собор Святого Якова",s:"Мадонна Кранаха",look:"Площадь Домплац. Внутри (если открыто и нет службы) — главный алтарь с небольшой иконой Девы Марии. Потолок кажется куполом.",
+say:["Церковь появилась вместе с рынком около 1180 года. Землетрясение 1689 года её повредило, в 1717–1724 годах построили барочный храм с росписями братьев Азам.","Главное сокровище — «Мариахильф» Лукаса Кранаха Старшего, около 1537 года. С 1650 года картина здесь, и Инсбрук стал местом паломничества. Собором церковь стала в 1964 году."],
+hook:["Факт","Копии «Мариахильф» вы увидите на фасадах домов по всему Тиролю и Баварии."]},
+{t:"Мост через Инн",s:"Откуда имя города",look:"На мосту — лучшее фото: цветные дома квартала Мариахильф и хребет над ними.",
+say:["В XII веке монастырь Вильтен держал здесь паром. После 1165 года графы Андекс построили мост и рынок. Пошлина с дороги на Бреннер сделала город богатым.","Мост на гербе Инсбрука — вид сверху."],
+hook:["Факт","Латинское имя — Oenipons: Oenus — Инн, pons — мост."]},
+{t:"Хофбург",s:"«Маленький Шёнбрунн в Альпах»",look:"Длинный бело-жёлтый фасад вдоль улицы Ренвег. Площадь перед ним была турнирным полем Максимилиана.",
+say:["Максимилиан около 1490 года переехал сюда из тесного «Нового двора». Нынешний вид — Мария Терезия, она называла дворец «маленьким Шёнбрунном в Альпах».","В Гигантском зале — фреска Маульберча 1775 года и портреты детей императрицы, среди них Мария-Антуанетта. Там до сих пор раз в год служат мессу по Францу Стефану."],
+hook:["Факт","Свадьба 1765 года гремела здесь, и здесь же через 13 дней умер император."],short:1},
+{t:"Хофкирхе",s:"28 «Чёрных людей» и пустая гробница",look:"Рядом с Хофбургом. Внутри мраморная гробница и 28 бронзовых фигур выше роста. Найдите короля Артура и восемь женщин.",
+say:["Максимилиан задумал гробницу с 40 бронзовыми предками. К его смерти в 1519 году было готово одиннадцать. Внук Фердинанд I построил для гробницы эту церковь.","Фигур 28, в народе их зовут «Шварце мандер», хотя восемь — женщины. Король Артур отлит в 1513 году по эскизу Дюрера.","Гробница пустая: Максимилиан похоронен в Винер-Нойштадте. Зато здесь по-настоящему лежит Андреас Хофер."],
+hook:["Слух","По одной версии, стены церкви в Винер-Нойштадте не выдержали бы веса бронзы — поэтому свита осталась здесь."],short:1},
+{t:"Хофгартен и Хунгербург",s:"Станции Захи Хадид",look:"Через Хофгартен — к станции Конгресс фуникулёра. Подъём около 8 минут, наверху рынок и вид на город.",
+say:["Станции спроектировала Заха Хадид, линия открыта в 2007 году. Ей же принадлежит трамплин на Бергизеле, где Хофер разбил войска Наполеона, а на Олимпиадах 1964 и 1976 годов зажигали огонь.","Сверху видно всё, что вы прошли."],
+hook:["Легенда","На западе — скала Мартинсванд. В 1484 году Максимилиан застрял на её уступе на охоте. Его вывел незнакомый юноша и исчез — решили, что ангел. Император охотно раздувал эту историю."]}],
+more:[["История","Свадьба и похороны за 13 дней","Самый яркий праздник Габсбургов в Инсбруке обернулся трауром, и город получил арку с двумя лицами."],["Факт","Тайная жена эрцгерцога","Фердинанд II в 1557 году тайно женился на дочери аугсбургского купца Филиппине Вельзер и подарил ей замок Амбрас."],["Слух","Смерть в ванне","После смерти Филиппины в 1580 году пошёл слух, что её убили в её же ванне. Доказательств нет."],["Легенда","Ангел на скале","Сам случай на Мартинсванд историки считают правдой, ангела — пиаром Максимилиана."],["Шутка","Прозвище по выписке со счёта","«Фридль с пустым карманом» — первый правитель, которого прозвали по состоянию кошелька."],["Шутка","Банкет без хозяина","Максимилиан заказал гробницу на 40 гостей. Пришли 28, а сам хозяин так и не явился."]],
+src:[["Innsbruck Tourismus — хронология","https://www.innsbruck.info/sehenswuerdigkeiten/geschichte/interaktive-zeittafel.html"],["Innsbruck Tourismus — рождественские рынки","https://www.innsbruck.info/brauchtum-und-events/highlights/advent-und-weihnachten/christkindlmaerkte.html"],["Город Инсбрук — музей Золотой крыши","https://innsbruck.gv.at/en/freizeit/kultur/museen-stadtarchiv/museum-goldenes-dachl"],["Habsburger.net — Хофкирхе","https://habsburger.net/en/partner/locations/hofkirche-court-church"],["«Золотой орёл» — история дома","https://www.goldeneradler.com/en/stories/"],["Innsbruck.info — Моцарт","https://www.innsbruck.info/blog/de/kunst-kultur/wolfgang-amadeus-mozart-im-palais-trapp/"]]},
+
+{id:"salzburg",n:"Зальцбург",d:"25–26.12",i:"4",ll:[47.8095,13.055],
+th:{p:"#24408e",pi:"#ffffff",a:"#e5383b",ai:"#ffffff",pd:"light-dark(#24408e,#9db2f0)",ah:"#ffc9c9"},
+when:"25.12 вечер и 26.12 утро · рынок у собора 25–26.12 работает 11:00–18:00",
+intro:"Город князей-архиепископов, которые сделали из него «Рим севера». Здесь родились Моцарт и автор слов «Тихой ночи». Вечером 25.12 — Мирабель, правый берег и рынок у собора, утром 26.12 — старый город и крепость, потом Кёнигсзее.",
+facts:[["1756","родился Моцарт"],["1818","впервые «Тихая ночь»"],["35","колоколов глокеншпиля"]],
+tips:["<b>25.12 вечер:</b> Мирабель → Штайнгассе → мост Макартштег → рынок у собора (до 18:00).","<b>26.12 утро:</b> Гетрайдегассе → Резиденцплац → собор → кладбище Святого Петра → фуникулёр на крепость. Выезд к Кёнигсзее не позже 13:00.","<b>Орган «Зальцбургский бык»</b> на крепости играет только с Вербного воскресенья до 31 октября — зимой его не услышите."],
+tl:[["около 700","Святой Руперт основывает монастырь на месте римского Ювавума."],["XI век","Начинают строить крепость Хоэнзальцбург."],["1502","На крепости ставят орган «Зальцбургский бык»."],["1587–1612","Вольф Дитрих перестраивает город в «Рим севера»."],["1756","Родился Моцарт."],["1818","В Оберндорфе впервые звучит «Тихая ночь»."],["1920","Основан Зальцбургский фестиваль."],["1996","Старый город — объект ЮНЕСКО (по другим данным, 1997)."]],
+stops:[
+{t:"Сад Мирабель",s:"Дворец для возлюбленной архиепископа",look:"Дворец и сад с видом на крепость. В стене найдите две каменные головы — «подглядывающих из стены».",
+say:["В 1606 году архиепископ Вольф Дитрих построил дворец для Саломе Альт — дочери купца, с которой жил открыто, хотя был духовным лицом. У них было много детей.","Финал печальный: в 1611 году он поссорился с Баварией из-за торговли солью, в 1612-м его сместили, и он до смерти сидел в заключении на крепости — той, что видна напротив.","В саду снимали сцены «Звуков музыки»."],
+hook:["Факт","Головы в стене остались от статуй на крыше дворца, сгоревших при пожаре 1818 года. Чтобы спасти хотя бы головы, их вмуровали в стену."],short:1},
+{t:"Штайнгассе",s:"Улица автора «Тихой ночи»",look:"Узкая средневековая улица на правом берегу, под горой Капуцинерберг.",
+say:["Здесь 11 декабря 1792 года родился Йозеф Мор — внебрачный сын вязальщицы и солдата. Мальчику помог соборный викарий, в 15 лет Мор пел в хоре аббатства Святого Петра.","Позже Мор служил священником в Оберндорфе. Учитель Франц Ксавер Грубер написал музыку на его стихи, и 24 декабря 1818 года впервые прозвучала «Тихая ночь».","В 1819 году органный мастер Карл Маурахер увёз песню в долину Циллерталь, а оттуда её разнесли по миру бродячие певцы."],
+hook:["Факт","На стене у кинотеатра в Штайнгассе — странный изгиб: след танка, который не вписался в поворот."]},
+{t:"Гетрайдегассе и дом Моцарта",s:"Жёлтый дом № 9",look:"Кованые вывески над каждой дверью, сквозные проходы во дворы. Жёлтый дом № 9 — здесь родился Моцарт.",
+say:["Моцарт родился здесь 27 января 1756 года, а на следующий день его крестили в соборе. Семья снимала третий этаж у купца Хагенауэра.","Вывески — средневековая реклама для тех, кто не умел читать: по рисунку понятно, что продают.","Сквозные проходы соединяют улицу с соседними площадями — зимой по ним удобно срезать путь."],
+hook:["Факт","В одном из проходов к Университетской площади с 1950 года продают «босну» — зальцбургский хот-дог с луком и карри."],short:1},
+{t:"Резиденцплац и глокеншпиль",s:"Колокола, которые играют Моцарта",look:"Большая площадь с фонтаном. На башне — карильон из 35 колоколов.",
+say:["Глокеншпиль играет в 7, 11 и 18 часов, 24 декабря — «Тихую ночь».","Резиденция — дворец архиепископов. Вольф Дитрих перестраивал её в итальянском духе, чтобы Зальцбург стал «Римом севера»."],
+hook:["Факт","«Зальцбургский бык» — орган 1502 года на крепости. Аккорд похож на рёв быка, отсюда имя. Он будил горожан утром и отправлял спать вечером."]},
+{t:"Собор",s:"Купель Моцарта и Мора",look:"Фасад с четырьмя статуями: Пётр, Павел, Руперт и Вергилий. Внутри бронзовая купель. Перед собором — рождественский рынок.",
+say:["В этой купели крестили и Моцарта, и Йозефа Мора.","Старый собор сгорел в 1598 году при Вольфе Дитрихе. Нынешний освятили в 1628-м.","Корни рынка — «тряпичный рынок» 1491 года. Около миллиона гостей за сезон."],
+hook:["Факт","На площади каждое лето играют «Имярека» — с него в 1920 году начался Зальцбургский фестиваль."],short:1},
+{t:"Крепость Хоэнзальцбург",s:"Старейший фуникулёр Австрии",look:"Через тихое кладбище Святого Петра — к нижней станции Festungsbahn.",
+say:["Крепость начали строить в XI веке — одна из крупнейших средневековых крепостей Европы.","Festungsbahn — старейшая действующая дорога такого типа в Австрии. Пять минут — и вы над городом."],
+hook:["Факт","Здесь Вольф Дитрих провёл последние годы в заключении."]}],
+more:[["История","Архиепископ и Саломе","Духовное лицо открыто жило с возлюбленной, построило ей дворец — и закончило жизнь узником крепости, видной из её окон."],["Факт","«Тихая ночь» родом отсюда","Автор слов родился на Штайнгассе, песня впервые прозвучала 24.12.1818 в Оберндорфе."],["Факт","Ревущий бык","Орган 1502 года будил горожан звуком, похожим на рёв быка."],["Расхождение","ЮНЕСКО: 1996 или 1997?","Туристический офис пишет 1996, другие источники — 1997."],["Шутка","Отложенный гонорар","При жизни Моцарт с Зальцбургом не ужился и уехал в Вену. Теперь город зарабатывает на нём с каждой конфеты."],["Шутка","Будильник на 135 труб","Где-то будит телефон, а в Зальцбурге пятьсот лет будил бык из органных труб."]],
+src:[["Salzburg Tourismus — прогулка по ЮНЕСКО","https://www.salzburg.info/de/magazin/stadterlebnis/erkundung-des-unesco-weltkulturerbes_a_13200592"],["Salzburg Tourismus — «Зальцбургский бык»","https://www.salzburg.info/de/reiseinfos/salzburg-a-z/salzburger-stier_az_5744"],["SalzburgerLand — «Тихая ночь»","https://www.salzburgerland.com/de/salzburg-stille-nacht/"],["Salzburg Tourismus — рождественский рынок","https://www.salzburg.info/de/veranstaltungen/veranstaltungskalender/salzburger-christkindlmarkt-am-dom-und-residenzplatz_event_42164440"],["ADAC — Зальцбург, архиепископы и барокко","https://maps.adac.de/ort/salzburg-salzburg/salzburg-bischofsstadt-barock-mozart-festspiele"]]},
+
+{id:"koenigssee",n:"Кёнигсзее",d:"26.12",i:"5",ll:[47.594,12.986],
+th:{p:"#0f5f57",pi:"#ffffff",a:"#d9534a",ai:"#ffffff",pd:"light-dark(#0f5f57,#6fd3c2)",ah:"#ffb8ad"},
+when:"26.12, суббота, после обеда · ≈30 км от Зальцбурга",
+intro:"Узкое горное озеро в Баварии, похожее на фьорд. Почти беззвучные электрические лодки идут к церкви Святого Варфоломея под стеной Вацмана. Это не городская прогулка, а поездка на лодке: рассказы рассчитаны на дорогу туда и обратно.",
+facts:[["192 м","глубина"],["35 мин","до Святого Варфоломея"],["1909","первые электролодки"]],
+tips:["<b>Лодки:</b> до Святого Варфоломея около 35 минут. В прошлом зимнем сезоне рейсы были с 9:45 до 15:30, последний обратный — около 16:50. 24.12 лодки не ходят, при льде рейсы отменяют.","<b>Садитесь на лодку до 14:00,</b> чтобы погулять у церкви и вернуться засветло.","<b>Попробуйте «шварцрайтерль»</b> — копчёного озёрного гольца, его продают до конца декабря."],
+tl:[["XII век","Первая церковь на полуострове Святого Варфоломея."],["XVIII век","Озеро — место паломничества и охоты баварских князей."],["15.07.1909","Первая моторная лодка — сразу электрическая."],["1978","Создан национальный парк Берхтесгаден."]],
+stops:[
+{t:"Пристань Зееленде",s:"Лодки, которым больше ста лет",look:"Деревянные лодки с электромоторами у причала. Посмотри на их имена — все из окрестных мест.",
+say:["С 1909 года по озеру ходят только электрические лодки, сейчас их 19. Бензиновых моторов здесь так и не было.","Скорость около 14 км/ч, дорога до Святого Варфоломея — около 35 минут."],
+hook:["Факт","Кёнигсзее — самое глубокое озеро Баварии: 192 метра."],short:1},
+{t:"Эхо у скальной стены",s:"Трубач посреди озера",look:"Примерно на полпути лодка остановится, лодочник сыграет на трубе или флюгельгорне. Слушайте ответ скал.",
+say:["Звук отражается от отвесной стены и возвращается один раз, в тихую погоду — дважды.","Лодочники играют здесь больше ста лет, мелодию каждый выбирает сам."],
+hook:["Традиция","После игры принято дать лодочнику мелочь «за эхо»."],short:1},
+{t:"Святой Варфоломей",s:"Красные купола под стеной Вацмана",look:"Барочная церковь с двумя красными куполами. Над ней — восточная стена Вацмана. Рядом бывший королевский охотничий домик, сейчас ресторан.",
+say:["Церковь — место паломничества: раз в год паломники идут сюда пешком через горы.","Охотничий домик принадлежал баварским королям. Зимой сюда спускаются олени — при удаче вы их увидите."],
+hook:["Легенда","Вацман — окаменевший жестокий король. Он с королевой и детьми травил крестьян собаками, и семью превратило в скалы: большая вершина — король, рядом Вацман-фрау, между ними дети."],short:1},
+{t:"Обратная дорога",s:"Национальный парк вокруг",look:"Смотрите на склоны: здесь единственный в Германии альпийский национальный парк.",
+say:["Национальный парк Берхтесгаден окружает озеро со всех сторон, поэтому склоны выглядят почти нетронутыми.","Вацман — 2 713 метров. Его восточная стена — одна из самых высоких в Восточных Альпах."],
+hook:["Факт","Летом лодки идут дальше — до Залета и озера Оберзее с водопадом около 400 метров. Зимой этот участок обычно закрыт."]}],
+more:[["Легенда","Каменная семья","Вершины Вацмана — наказанный король с женой и детьми."],["Факт","Тихие лодки","С 1909 года по озеру ходят только электролодки: тишина здесь — правило."],["История","Королевская охота","Святой Варфоломей был любимым охотничьим местом баварских королей — и попасть сюда можно было только по воде."],["Традиция","Эхо за монету","Лодочник играет на трубе, скалы отвечают, пассажиры благодарят мелочью."],["Шутка","Аплодисменты горы","Единственный музыкант в Баварии, которому отвечает целая скала."],["Шутка","Самый дешёвый концерт поездки","Билет в Венскую оперу дороже, а эхо Кёнигсзее отвечает за пару монет."]],
+src:[["Schifffahrt Königssee — зимнее расписание","https://www.seenschifffahrt.de/fileadmin/user_upload/Fahrplaene/KS_Timetable_winter.pdf"],["Schifffahrt Königssee — об озере","https://seenschifffahrt.de/en/koenigssee"],["Bayerische Seenschifffahrt — история","https://www.seenschifffahrt.de/en/unternehmen/history/"],["Berchtesgaden — Кёнигсзее","https://www.berchtesgaden.de/pois/der-koenigssee"]]},
+
+{id:"vienna",n:"Вена",d:"27–29.12",i:"6",ll:[48.2082,16.3738],
+th:{p:"#f2c12e",pi:"#1a1608",a:"#c8102e",ai:"#ffffff",pd:"light-dark(#8a6a00,#f2c12e)",ah:"#9e0c22"},
+when:"27.12 вечер, 28.12 весь день, 29.12 утро",
+intro:"Столица Габсбургов больше шести веков. Прогулка внутри Ринга — около 3 часов: опера, собор Святого Стефана, Грабен, Хофбург и кафе. Концертные залы после Рождества работают с 28.12, рынок у Шёнбрунна — до 06.01.",
+facts:[["136 м","башня Святого Стефана"],["343","ступени"],["21 т","колокол «Пуммерин»"]],
+tips:["<b>Порядок:</b> Опера → Кернтнер-штрассе → собор Святого Стефана → дом Моцарта → Грабен и Чумная колонна → Михаэлерплац и Хофбург → кафе «Централь».","<b>Башня собора:</b> 343 ступени до площадки на 72 метрах. В северную башню к «Пуммерин» ходит лифт.","<b>Вечер 28.12</b> — хорошее время для концерта или оперы."],
+tl:[["1137–1147","Первая романская церковь Святого Стефана."],["1278","Габсбурги приходят в Вену."],["1511","Достроена северная башня собора."],["1679","Чума, после неё — Чумная колонна."],["1683","Вторая турецкая осада."],["1784–1787","Моцарт живёт у собора и пишет «Свадьбу Фигаро»."],["1869","Открывается Венская опера."],["1945","Пожар в соборе, разбилась старая «Пуммерин»."]],
+stops:[
+{t:"Венская опера",s:"Здание, которое погубило архитекторов",look:"Встань напротив главного входа и посмотри на лоджию с арками.",
+say:["Оперу строили восемь лет и открыли 25 мая 1869 года «Дон Жуаном» Моцарта.","Венцам здание сначала не понравилось — его прозвали «утонувшим сундуком». Архитектор ван дер Нюлль покончил с собой, его соавтор Зиккардсбург вскоре умер. Открытия не увидел ни один."],
+hook:["Слух","Говорят, после этой истории Франц Иосиф больше ничего не критиковал публично и на всё отвечал: «Было очень красиво, мне очень понравилось»."],short:1},
+{t:"Собор Святого Стефана",s:"Колокол из пушек и Христос с зубной болью",look:"Подними голову: узор из цветной черепицы — гербы и двуглавый орёл. Южная башня — 136 метров.",
+say:["Венцы зовут собор «Штеффль». На южную башню — 343 ступени до комнаты сторожа на 72 метрах.","Старую «Пуммерин» отлили в 1711 году из пушек, брошенных турками после осады 1683 года. 12 апреля 1945 года собор горел, колокол упал и разбился.","Новую отлили в 1951 году — больше 21 тонны. Впервые она зазвонила 27 апреля 1952 года, с 1957-го висит в северной башне и звонит только по большим праздникам."],
+hook:["Легенда","На внешней стене — «Христос с зубной болью». Студенты смеялись над скорбным лицом статуи и в ту же ночь слегли с зубной болью. Прошло, только когда пришли извиниться."],short:1},
+{t:"Дом Моцарта",s:"Где написана «Свадьба Фигаро»",look:"Доменгассе, 5, за собором — единственная сохранившаяся венская квартира Моцарта.",
+say:["Моцарт жил здесь с 1784 по 1787 год — в самые удачные свои венские годы. Дорогая квартира, с бильярдом.","Здесь написана «Свадьба Фигаро»."],
+hook:["Слух","Будто бы сюда приходил молодой Бетховен и играл для Моцарта. Надёжного документа нет — многие историки сомневаются."]},
+{t:"Грабен и Чумная колонна",s:"Милый Августин",look:"Посреди улицы — облако из ангелов и святых. Внизу коленопреклонённый Леопольд I — найдите выпяченную габсбургскую губу.",
+say:["В 1679 году Вену накрыла чума. Сначала поставили деревянную колонну, император Леопольд I пообещал каменную — её закончили в 1694 году.","Грабен значит «ров»: когда-то здесь проходил римский ров."],
+hook:["Легенда","Во время чумы пьяный волынщик Августин уснул на улице, его приняли за мёртвого и бросили в чумную яму. Утром он проснулся, заиграл и выбрался — живой и здоровый. Отсюда песенка «Ах, мой милый Августин»."],short:1},
+{t:"Михаэлерплац и Хофбург",s:"Дворец, где правили шесть веков",look:"Купол ворот Михаэлертор, перед ним раскопки римских стен. За воротами Хофбург и Испанская школа верховой езды.",
+say:["Габсбурги правили отсюда до 1918 года. Хофбург рос как город: каждый император пристраивал своё крыло.","Здесь музей Сиси — императрицы Елизаветы, которая терпеть не могла придворный этикет."],
+hook:["Факт","Липицианские жеребцы рождаются тёмными и светлеют к 6–10 годам."],short:1},
+{t:"Кафе «Централь»",s:"Шахматист по фамилии Бронштейн",look:"Дворец Ферстель на Херренгассе, сводчатые потолки. У входа — фигура поэта Петера Альтенберга за столиком.",
+say:["Венское кафе — не просто кофе, а гостиная: газеты, книги, споры часами над одной чашкой.","До Первой мировой здесь сидели Фрейд, Троцкий и многие другие."],
+hook:["Слух","Австрийский министр будто бы смеялся над слухами о революции в России: «Кто её сделает? Не господин ли Бронштейн из кафе „Централь“?» Бронштейн — настоящая фамилия Троцкого."]}],
+more:[["Легенда","Круассан после осады","Будто бы рогалик придумали венские пекари в 1683 году в форме турецкого полумесяца. Рогалики были в Вене и раньше — это миф."],["Легенда","Кофе из турецких мешков","После осады Кольшицкий будто бы получил мешки с «верблюжьим кормом» и открыл первую кофейню."],["История","Колокол из вражеских пушек","Старую «Пуммерин» отлили из турецких пушек 1683 года — Вена буквально переплавила осаду в колокол."],["Слух","«Было очень красиво»","Франц Иосиф после трагедии с архитекторами оперы будто бы перестал высказывать мнение."],["Шутка","Венская скорость","Закажите одну чашку и сидите три часа. Официант решит, что вы торопитесь."],["Шутка","Универсальный отзыв","«Было очень красиво, мне очень понравилось» — фраза императора, которая спасёт любой семейный ужин."]],
+src:[["Wien Tourismus — собор Святого Стефана","https://www.wien.info/de/sightseeing/sehenswuerdigkeiten/stephansdom"],["Austria-Forum — «Пуммерин»","https://austria-forum.org/af/AustriaWiki/Pummerin"],["Austria-Forum — Венская опера","https://austria-forum.org/af/AustriaWiki/Wiener_Staatsoper"],["Habsburger.net — опера на Ринге","https://habsburger.net/en/chapter/musical-life-new-opera-house-ring"],["Visiting Vienna — Чумная колонна","https://www.visitingvienna.com/sights/plague-column-pestsaule/"]]},
+
+{id:"prague",n:"Прага",d:"29–31.12",i:"7",ll:[50.0755,14.4378],
+th:{p:"#b4492d",pi:"#ffffff",a:"#f0c35a",ai:"#2a1a00",pd:"light-dark(#a63d22,#f39a7e)",ah:"#ffe08a"},
+when:"29.12 вечер, 30.12 весь день, 31.12 утро · выезд в Цюрих",
+intro:"Город Карла IV, алхимиков и Голема. Прогулка от Староместской площади через Карлов мост на Малую Страну и к Граду — 3–4 часа. Рождественские рынки на Староместской и Вацлавской площадях работают до 06.01, ежедневно 10:00–22:00.",
+facts:[["1357","заложен Карлов мост"],["до 1410","создан Орлой"],["27","крестов на площади"]],
+tips:["<b>Порядок:</b> Староместская площадь → Орлой → Тынский храм → Еврейский квартал → Карлов мост → Малая Страна → Пражский Град.","<b>Орлой:</b> апостолы появляются каждый час — подходите за 5–10 минут.","<b>В Граде</b> до 03.01 идёт бесплатная «Рождественская дорога». Вечером на Староместской следите за карманами."],
+tl:[["IX век","Основан Пражский Град."],["1357","Карл IV закладывает Карлов мост."],["1393","Яна Непомуцкого сбрасывают с моста."],["до 1410","Создан Орлой."],["1419","Первая пражская дефенестрация."],["1618","Вторая дефенестрация — начало Тридцатилетней войны."],["21.06.1621","Казнь 27 вождей восстания на Староместской площади."]],
+stops:[
+{t:"Староместская площадь",s:"27 крестов на мостовой",look:"У ратуши в мостовой выложены 27 белых крестов. Посмотрите и на ёлку рынка.",
+say:["21 июня 1621 года здесь казнили 27 вождей чешского сословного восстания. Восстание переросло в Тридцатилетнюю войну.","Головы двенадцати казнённых повесили в корзинах на мостовой башне Карлова моста — для острастки."],
+hook:["Факт","Британская The Times включала здешний рынок в пятёрку самых красивых рождественских рынков Европы."],short:1},
+{t:"Орлой",s:"Часы, за которые ослепили мастера",look:"Южная стена ратуши: сверху астрономический циферблат, снизу календарный. Каждый час в окошках проходят апостолы, скелет звонит в колокол.",
+say:["Орлой сделали до 1410 года часовщик Микулаш из Кадани и астроном Ян Шиндель — одни из старейших работающих астрономических часов в мире.","Часы показывают время, положение Солнца и Луны и знаки зодиака."],
+hook:["Легенда","Будто часы сделал мастер Ганус, и советники ослепили его, чтобы он не построил лучше для другого города. Ганус в отместку остановил механизм на годы. На деле Ганус жил позже и только чинил Орлой."],short:1},
+{t:"Тынский храм",s:"Адам, Ева и Тихо Браге",look:"Две острые готические башни за домами на восточной стороне площади.",
+say:["Внутри похоронен астроном Тихо Браге, служивший Рудольфу II. Император собрал в Праге алхимиков и астрологов со всей Европы.","Башни разной толщины, их зовут Адамом и Евой."],
+hook:["Слух","Будто Браге умер, потому что из вежливости не встал из-за стола на императорском пиру. Версию об отравлении ртутью позже не подтвердили."]},
+{t:"Еврейский квартал",s:"Голем на чердаке",look:"Староновая синагога — одна из старейших действующих в Европе. На фасаде лестница к чердаку, но входа снизу нет.",
+say:["По легенде, рабби Лёв в XVI веке слепил из глины Голема, чтобы защищать квартал, и оживлял его словом под языком.","Когда Голем вышел из повиновения, рабби снял слово и уложил тело на чердак синагоги."],
+hook:["Легенда","Говорят, Голем до сих пор лежит на чердаке, а вход туда закрыт."]},
+{t:"Карлов мост",s:"Мост, заложенный по формуле",look:"Пройдите мост от Староместской башни. Найдите статую святого Яна Непомуцкого и потёртые до блеска рельефы под ней.",
+say:["Мост начали в 1357 году при Карле IV и закончили в 1402-м. Карловым его зовут только с 1870 года.","Первый камень, по легенде, заложили 9 июля 1357 года в 5:31 — момент, который читается одинаково в обе стороны: 1-3-5-7-9-7-5-3-1.","В 1393 году с моста по приказу короля Вацлава IV сбросили в Влтаву священника Яна Непомуцкого. Позже его объявили святым."],
+hook:["Расхождение","Легенда говорит, что в раствор добавляли яйца, молоко и вино. Один анализ нашёл органику и легенду подтвердил, другой — опроверг."],short:1},
+{t:"Малая Страна и Град",s:"Окно, из которого выбросили наместников",look:"Подъём по Нерудовой улице к Граду. Наверху собор Святого Вита и вид на весь город.",
+say:["Пражский Град — один из крупнейших старинных замковых комплексов мира, резиденция чешских королей, сейчас — президента.","В 1618 году протестантские дворяне выбросили из окна Града двух королевских наместников и писаря. Так началась Тридцатилетняя война."],
+hook:["Слух","Все трое выжили. Католики говорили — спасли ангелы, протестанты — что упали в кучу навоза."],short:1}],
+more:[["История","Головы на мосту","После казни 1621 года головы двенадцати вождей восстания висели в корзинах на мостовой башне — Прага помнит это до сих пор."],["Легенда","Порог","Имя Praha будто бы от слова práh — порог: княжна Либуше велела строить город там, где человек тешет порог дома."],["Расхождение","Яйца в растворе","Одни анализы нашли в растворе Карлова моста органику, другие — нет."],["Слух","Ангелы или навоз","Выброшенные в 1618 году наместники выжили — спор о причине идёт до сих пор."],["Шутка","Пражский способ спорить","В других городах спор проигрывают. В Праге оппонента выбрасывают в окно — дважды за историю."],["Шутка","Точно по графику","Карлов мост заложили в 5:31 минута в минуту. Сдали тоже вовремя — через 45 лет."]],
+src:[["Prague City Tourism — Карлов мост","https://www.prague.eu/charlesbridge"],["Prague City Tourism — об Орлое","https://prague.eu/en/about-the-old-town-astronomical-clock/"],["Prague City Tourism — рождественские рынки","https://www.prague.eu/en/whats-on/christmas-markets"],["VisitCzechia — 660 лет Карлову мосту","https://www.visitczechia.com/en-us/news/2026/07/n-charles-bridge-660-years"],["Expats.cz — яйца в растворе моста","https://www.expats.cz/czech-news/article/video-of-the-week-velvary-procession-reenacts-medieval-legend-on-charles-bridge"]]}
 ];
-const S=[
-{t:"Триумфальная арка",s:"Свадьба и похороны в одном камне",
-look:"Встань с южной стороны (со стороны Леопольдштрассе), потом обойди арку на север. Сравни две стороны: на одной радостные медальоны молодых, на другой — траурные мотивы.",
-say:[
-"Август 1765 года. Мария Терезия выдаёт своего сына Леопольда — будущего императора Леопольда II — за испанскую принцессу Марию Луизу. Свадьбу играют здесь, в Инсбруке, 5 августа. Съезжаются около двух тысяч знатных гостей со всей Европы, праздник расписан на недели: банкеты, опера, балы.",
-"А 18 августа, вечером после театра, внезапно умирает муж Марии Терезии, император Франц I Стефан. Вероятно, инсульт или инфаркт. Праздник обрывается.",
-"Поэтому у арки две стороны. Южная — свадебная, северная — траурная. Строили её из камней снесённых средневековых городских ворот. Мария Терезия после смерти мужа до конца жизни носила только траур."],
-hook:["Факт","Комнату в Хофбурге, где умер Франц Стефан, Мария Терезия превратила в часовню и основала при ней приют для благородных дам: они должны были ежедневно молиться за душу императора. Мы увидим этот дворец на седьмой остановке."],
-q:"Почему на одной арке и радость, и траур?",a:"Свадьба сына Марии Терезии и смерть её мужа случились в Инсбруке с разницей в 13 дней, в августе 1765 года."},
-{t:"Колонна Святой Анны",s:"Война, которая закончилась в именины",
-look:"Посреди Мария-Терезиен-штрассе. Наверху — Дева Мария на полумесяце, ниже по сторонам — святые, среди них Святая Анна, мать Марии. Обернись к северу: над крышами — хребет Нордкетте, куда мы поднимемся в конце.",
-say:[
-"1703 год, война за испанское наследство. Бавария воюет на стороне Франции и вторгается в Тироль. Тирольцы называют это «баварской заварухой». Крестьянское ополчение выбивает баварцев из страны.",
-"Последние войска уходят 26 июля — в день Святой Анны. Сословия Тироля дают обет поставить памятник, и в 1706 году здесь появляется эта колонна из мрамора.",
-"Через сто лет история повторится: в 1809 году тирольцы под командой Андреаса Хофера снова будут воевать с баварцами и французами. Его имя мы ещё встретим дважды."],
-hook:["Факт","Улица названа в честь Марии Терезии, но сама колонна на 60 лет старше арки. Самая известная открытка Инсбрука — именно этот вид: колонна, улица и горы над ней."],
-q:"Почему колонна посвящена именно Святой Анне?",a:"Баварцы ушли из Тироля 26 июля 1703 года — в день Святой Анны."},
-{t:"Золотая крыша",s:"Император, две жены и «Фридль с пустым карманом»",
-look:"Встань по центру площади перед эркером. Под крышей — каменные рельефы: в центре император Максимилиан с двумя жёнами, рядом он же с советником и шутом, по бокам — танцоры-мориски в странных позах.",
-say:[
-"Крышу покрывают 2 657 медных черепиц, позолоченных огнём. Эркер построил придворный зодчий Николаус Туринг для Максимилиана I в 1497–1500 годах — к его свадьбе с Бьянкой Марией Сфорца, дочерью миланского герцога. С балкона император с двором смотрел турниры и представления на площади.",
-"Посмотрите на рельеф с жёнами. Слева Бьянка Мария с яблоком, справа — первая жена, Мария Бургундская. Её Максимилиан любил по-настоящему: она погибла в 25 лет, упав с лошади. Вторую он взял ради приданого — денег вечно не хватало, и как раз миланские деньги, по одной версии, пошли на эту крышу.",
-"Бьянке не повезло: вскоре после свадьбы Максимилиан жаловался на её «посредственный ум», детей у них не было, и её прозвали «забытой императрицей». А на парадном балконе её поставили рядом с покойной соперницей.",
-"Сам дом — «Новый двор»: около 1420 года его сделал резиденцией герцог Фридрих IV. Его прозвище — «Фридль с пустым карманом»: на Констанцском соборе он поддержал не того папу, попал в опалу и лишился владений."],
-hook:["Легенда","Будто бы Фридрих IV, устав от насмешек про пустой карман, покрыл крышу золотом, чтобы доказать, что он богат. Красиво, но неверно: крышу построил Максимилиан через 60 с лишним лет после смерти Фридриха. Зато про самого Максимилиана около 1500 года ходили слухи, что он разорён, — и блестящая крыша, возможно, была ответом. Подлинные рельефы теперь в музее, на фасаде — копии с 1950-х."],
-q:"Кто изображён на рельефе рядом с Максимилианом?",a:"Две его жены: вторая, Бьянка Мария Сфорца, и первая, Мария Бургундская. Считается, что Мария получила от него первое в истории обручальное кольцо с бриллиантом."},
-{t:"Городская башня и гостиницы",s:"Тюрьма, Моцарт, Гёте и речь Хофера",
-look:"Повернись от Золотой крыши: справа дом Хельблинга с пышной лепниной, чуть дальше — Городская башня. «Золотой орёл» — на углу Херцог-Фридрих-штрассе, 6, под аркадой есть таблички. «Белый крест» — Херцог-Фридрих-штрассе, 31.",
-say:[
-"Городская башня — середина XV века, высота около 51 метра, луковичный купол добавили позже. Внизу была городская тюрьма, наверху жил сторож, следивший за пожарами. На смотровую площадку ведут 133 ступени.",
-"Дом Хельблинга — готический дом, на который в XVIII веке «надели» барочную лепнину. Имя дому дал владелец начала XIX века Себастьян Хёльблинг.",
-"«Золотой орёл» считает датой основания 1390 год. Здесь бывали император Иосиф II и Гёте: 8 сентября 1786 года он пообедал тут по дороге в Италию. 15 августа 1809 года из окна этого дома Андреас Хофер обратился к горожанам: «Я вас не брошу, так же верно, как меня зовут Андреас Хофер». Цитата выбита на камне под аркадой.",
-"В «Белом кресте» в декабре 1769 года остановился 13-летний Моцарт с отцом. 17 декабря он дал концерт у графа Кюнигля — в здании, которое сейчас называют Палаццо Трапп. Это его единственный концерт в Тироле. Ровно 257 лет назад, почти день в день."],
-hook:["Факт","Моцарты ехали в Италию, чтобы юный Вольфганг познакомился с итальянской музыкой. Табличка на «Белом кресте» помнит Леопольда и «его 13-летнего сына»."],
-q:"Какой великий композитор встречал в Инсбруке декабрь 1769 года?",a:"Моцарт: 13 лет, жил в гостинице «Белый крест», 17 декабря дал концерт у графа Кюнигля."},
-{t:"Собор Святого Якова",s:"Мадонна Кранаха и землетрясение",
-look:"Площадь Домплац. Внутри (если открыто и нет службы) смотри на главный алтарь: в центре — небольшая икона Девы Марии с Младенцем. Потолок расписан так, что кажется куполом.",
-say:[
-"Церковь Святого Якова появилась вместе с рынком около 1180 года, впервые упомянута в 1270-м. Святой Яков — покровитель паломников, здесь проходил путь в Сантьяго-де-Компостела.",
-"Землетрясение 1689 года сильно её повредило. В 1717–1724 годах построили нынешний барочный храм по проекту Иоганна Якоба Херкомера. Росписи и лепнину сделали братья Азам — звёзды баварского барокко.",
-"Главное сокровище — образ «Мариахильф» («Мария-Заступница») Лукаса Кранаха Старшего, около 1537 года. Эрцгерцог Леопольд V привёз картину из Дрездена, в 1650 году её передали в эту церковь, и Инсбрук стал местом паломничества.",
-"Собором церковь стала только в 1964 году, когда создали Инсбрукскую епархию. Сейчас её посещают около 700 тысяч человек в год."],
-hook:["Факт","Копии «Мариахильф» разошлись по всему альпийскому краю: на фасадах домов и в деревенских церквях Тироля и Баварии вы ещё увидите эту Мадонну. Оригинал — здесь."],
-q:"Чья картина стоит в центре главного алтаря?",a:"Лукаса Кранаха Старшего: «Мариахильф», около 1537 года."},
-{t:"Мост через Инн",s:"Откуда взялось имя города",
-look:"Выйди на мост (Иннбрюкке). Смотри на противоположный берег — разноцветные дома квартала Мариахильф, над ними склоны Нордкетте. Лучшее место для общего фото.",
-say:[
-"Здесь началось всё. В XII веке монастырь Вильтен держал на Инне паром. После 1165 года графы Андекс построили мост, а у моста на северном берегу — рынок. Вскоре город перешёл на южный берег, где и вырос нынешний старый город.",
-"Мост на гербе Инсбрука — тот самый: сверху, с высоты птичьего полёта. Через него шла дорога с севера на Бреннер, и за проезд брали пошлину — это и сделало город богатым.",
-"Цветные дома напротив — квартал Мариахильф, когда-то пригород за рекой."],
-hook:["Факт","Латинское имя города — Oenipons: Oenus — Инн, pons — мост. Немецкое Innsbruck значит то же самое."],
-q:"Что изображено на гербе Инсбрука?",a:"Мост через Инн, вид сверху."},
-{t:"Хофбург",s:"«Маленький Шёнбрунн в Альпах»",
-look:"Длинный бело-жёлтый фасад вдоль улицы Ренвег. Площадь перед ним когда-то была турнирным полем Максимилиана.",
-say:[
-"Максимилиан около 1490 года переехал сюда из тесного «Нового двора» и расширил дворец. Нынешний вид — работа Марии Терезии: в 1754–1756 и 1766–1773 годах дворец перестроили в стиле позднего барокко. Сама императрица называла его «маленьким Шёнбрунном в Альпах».",
-"В Гигантском зале — потолочная фреска Маульберча 1775 года и портреты детей Марии Терезии, среди них — Мария-Антуанетта. Перед залом — комнаты, где в 1765 году праздновали ту самую свадьбу, а бывшая спальня Франца Стефана стала часовней. Там до сих пор раз в год служат поминальную мессу по нему.",
-"Сиси ночевала здесь всего несколько раз, а Франц Иосиф останавливался регулярно. В 1796 году сюда, спасаясь от революции, приехала дочь Марии-Антуанетты."],
-hook:["Факт","На 5 000 квадратных метрах — около 400 комнат. Связь с первой остановкой: свадьба 1765 года гремела именно здесь, а через 13 дней здесь же умер император."],
-q:"Как Мария Терезия называла этот дворец?",a:"«Маленький Шёнбрунн в Альпах»."},
-{t:"Хофкирхе",s:"28 «Чёрных людей» и пустая гробница",
-look:"Вход рядом с Хофбургом (Университетсштрассе, 2). Внутри — огромная мраморная гробница, вокруг стоят 28 бронзовых фигур выше человеческого роста. Найдите короля Артура и восемь женщин среди «мужчин».",
-say:[
-"Максимилиан при жизни задумал себе гробницу, какой не было ни у кого: 40 бронзовых предков, реальных и мифических, должны были провожать его в последний путь. К его смерти в 1519 году готово было всего одиннадцать. Достраивал внук, Фердинанд I: в 1553–1563 годах для гробницы возвели эту церковь.",
-"Получилось 28 фигур. В народе их зовут «Шварце мандер» — «чёрные мужики», хотя восемь из них — женщины, в том числе обе жены Максимилиана. Король Артур отлит в 1513 году по эскизу Альбрехта Дюрера — его считают лучшей фигурой.",
-"Главный подвох: гробница пустая. Максимилиан похоронен в Винер-Нойштадте, под Веной. Вся эта свита стоит у кенотафа — памятника без тела.",
-"Зато здесь по-настоящему похоронен Андреас Хофер — герой 1809 года, которого французы расстреляли в Мантуе в 1810-м. И здесь орган Эберта 1558 года — один из старейших действующих в мире."],
-hook:["Слух","Почему Максимилиан не лежит в своей гробнице? По одной версии, в замковой церкви Винер-Нойштадта стены и фундамент не выдержали бы такую тяжесть бронзы. С тех пор время от времени предлагают отвезти фигуры к императору — но они так и стоят здесь."],
-q:"Сколько бронзовых фигур собирались поставить и сколько стоит?",a:"Планировали 40, стоит 28, и восемь из них — женщины."},
-{t:"Хофгартен и Хунгербург",s:"Сад эрцгерцогов и ледяные станции Захи Хадид",
-look:"Через Хофгартен (бывший дворцовый сад) — к станции Конгресс фуникулёра Хунгербургбан. Станции похожи на застывший лёд или снежные шапки. Подъём — около 8 минут, наверху рождественский рынок (12:00–15:00) и вид на весь город.",
-say:[
-"Хофгартен — сад при дворце, где эрцгерцоги разводили растения и гуляли. Зимой он тихий, но 24.12 световое шоу Lumagica здесь не работает.",
-"Станции фуникулёра спроектировала Заха Хадид, линия открыта в 2007 году. Ей же принадлежит новый трамплин на Бергизеле — горе, где в 1809 году Хофер разбил войска Наполеона и где на Олимпиадах 1964 и 1976 годов зажигали олимпийский огонь. Игры 1976 года Инсбрук принял вместо Денвера, который отказался.",
-"Сверху видно всё, что мы прошли: Хофбург, купола собора, башню, Инн с мостом и цветные дома Мариахильфа. Хорошее место закончить рассказ и подвести итог: от моста с паромом до олимпийской столицы."],
-hook:["Легенда","Посмотрите на запад вдоль долины. Там, у Цирля, — скала Мартинсванд. В 1484 году молодой Максимилиан, увлёкшись охотой на серн, застрял на её уступе. Двое суток, внизу собрался народ. Потом его вывел незнакомый юноша и исчез — все решили, что ангел. Максимилиан сам охотно раздувал эту историю в своей поэме «Тойерданк»: спасённый ангелом правитель — любимец неба."],
-q:"Какой архитектор строил станции фуникулёра?",a:"Заха Хадид. Она же автор трамплина на Бергизеле."}
-];
-const LG=[
-["Легенда","Ангел на Мартинсванд","Максимилиан в 1484 году застрял на скале у Цирля. Отчаянно кричал вниз: «Если бы они пришли!» — по-тирольски это созвучно названию деревни Кематен у подножия скалы, и местные клянутся, что деревня получила имя от этого крика. Сам случай на скале историки считают правдой, ангела — пиаром императора."],
-["Факт с изюминкой","Тайная жена эрцгерцога","Эрцгерцог Фердинанд II в январе 1557 года тайно женился на дочери аугсбургского купца Филиппине Вельзер. Императорскому сыну такой брак был запрещён, детей исключили из наследования. Он подарил ей замок Амбрас, где она лечила травами и написала поваренную книгу — старейшую известную, написанную женщиной в немецких землях. Тайну с брака снял папа, когда их сын стал кардиналом."],
-["Слух","Смерть в ванне","Филиппина умерла в Амбрасе в 1580 году. Позже пошёл слух, что её убили в её же ванне по приказу недоброжелателей при дворе. Доказательств нет, а её купальня в Амбрасе сохранилась и её можно увидеть."],
-["Слух","Разорённый император","Около 1500 года по Европе ходили разговоры, что Максимилиан без денег. Сверкающая Золотая крыша как раз в эти годы — по одной версии, чтобы заткнуть сплетников."],
-["Факт","Первое кольцо с бриллиантом","Принято считать, что Мария Бургундская получила от Максимилиана первое в истории обручальное кольцо с бриллиантом (1477). На Золотой крыше она изображена рядом с его второй женой — и, говорят, смотрит в сторону."],
-["Загадка","Мориски на балконе","Танцоры на рельефах Золотой крыши застыли в угловатых позах. Одна инсбрукская исследовательница считает, что их позы и лента между рельефами складываются в зашифрованный христианский текст. Принято это не всеми — пусть спутники попробуют найти свою разгадку."]
-];
-const QZ=[
-["Что значит название «Инсбрук»?","Мост через Инн."],
-["Сколько позолоченных черепиц на Золотой крыше?","2 657."],
-["Почему Фридриха IV звали «Фридль с пустым карманом»?","Поддержал не того папу на Констанцском соборе, попал в опалу и лишился владений."],
-["Сколько дней прошло между свадьбой Леопольда и смертью Франца Стефана?","13 дней: 5 и 18 августа 1765 года."],
-["Где на самом деле похоронен Максимилиан I?","В Винер-Нойштадте, а гробница в Хофкирхе пустая."],
-["Сколько лет было Моцарту на концерте в Инсбруке?","13 лет, декабрь 1769 года."],
-["Кто из великих обедал в «Золотом орле» по дороге в Италию?","Гёте, 8 сентября 1786 года."],
-["Сколько раз Инсбрук принимал зимнюю Олимпиаду?","Два: в 1964 и 1976 годах."]
-];
+
+const HOME={p:"#23495a",pi:"#ffffff",a:"#ff6f59",ai:"#2a0e08",pd:"light-dark(#23495a,#8cc3d6)",ah:"#ffb4a6"};
 const KEY="ibk-guide-v1";
-let done={};try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
-document.getElementById("tl").innerHTML=TL.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join("");
-document.getElementById("stops").innerHTML=S.map((x,i)=>{const n=i+1;return `<section class="band stop" id="s${n}"><div class="wrap">
-<div class="sh"><div class="num">${n}</div><div><h2>${x.t}</h2><div class="sub">${x.s}</div></div></div>
-<div class="look"><b>Покажи</b>${x.look}</div>
-<div class="say"><b>Рассказать</b>${x.say.map(p=>`<p>${p}</p>`).join("")}</div>
-<div class="hook"><span class="tag">${x.hook[0]}</span>${x.hook[1]}</div>
-<div class="ask"><details><summary>Вопрос спутникам: ${x.q}</summary><p>${x.a}</p></details></div>
-<div class="row"><button class="btn" data-n="${n}" aria-pressed="false">Пройдено</button>${n<S.length?`<a class="btn next" href="#s${n+1}">Дальше: ${S[n].t}</a>`:`<a class="btn next" href="#legends">К легендам</a>`}</div>
-</div></section>`}).join("");
-const chips=document.getElementById("chips");
-chips.insertAdjacentHTML("beforeend","");
-const anchor=chips.querySelector('a[href="#legends"]');
-S.forEach((x,i)=>anchor.insertAdjacentHTML("beforebegin",`<a href="#s${i+1}" id="c${i+1}" title="${x.t}">${i+1}</a>`));
-document.getElementById("lg").innerHTML=LG.map(([k,h,p])=>`<article><span class="tag">${k}</span><h3>${h}</h3><p>${p}</p></article>`).join("");
-document.getElementById("q").innerHTML=QZ.map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join("");
-const paint=()=>{let c=0;document.querySelectorAll("[data-n]").forEach(b=>{const on=!!done[b.dataset.n];if(on)c++;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Пройдено ✓":"Отметить пройденным";document.getElementById("c"+b.dataset.n).classList.toggle("done",on)});document.getElementById("pbar").style.width=(c/S.length*100)+"%";document.getElementById("ptxt").textContent=c+" из "+S.length};
-document.getElementById("stops").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;const n=b.dataset.n;if(done[n])delete done[n];else done[n]=1;save();paint()});
-document.getElementById("reset").addEventListener("click",()=>{done={};save();paint()});
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}};
+let done=get(KEY,{});for(const k of Object.keys(done))if(/^\d+$/.test(k)){done["innsbruck-"+k]=1;delete done[k]}
+let short=get(KEY+"-short",{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(KEY+"-short",JSON.stringify(short))}catch(e){}};
+save();
+const $=i=>document.getElementById(i);
+const R=document.documentElement;
+const theme=t=>{for(const k of ["p","pi","a","ai","pd","ah"])R.style.setProperty("--"+k,t[k])};
+let cur=null,map=null,filt="Все";
+$("tabs").innerHTML=`<a href="#map" data-t="map">Маршрут</a>`+C.map(c=>`<a href="#${c.id}" data-t="${c.id}">${c.n}<i>${c.d}</i></a>`).join("");
+const setTab=id=>{document.querySelectorAll("#tabs a").forEach(a=>{const on=a.dataset.t===id;a.toggleAttribute("aria-current",on);if(on)a.scrollIntoView({block:"nearest",inline:"center"})})};
+const mts=`<svg class="mt" viewBox="0 0 800 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L70 28 L130 46 L210 10 L280 44 L350 24 L430 52 L510 14 L590 46 L670 20 L740 48 L800 34 L800 90 L0 90Z" fill="currentColor" opacity=".18"/><path d="M0 76 L80 48 L150 66 L230 38 L300 68 L380 46 L450 72 L530 42 L610 70 L690 48 L760 72 L800 62 L800 90 L0 90Z" fill="currentColor" opacity=".28"/></svg>`;
+
+const home=()=>{cur=null;theme(HOME);setTab("map");
+ const max=Math.max(...DAYS.map(d=>d[5]));
+ const t0=new Date(),td=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),dd=(y,m,d)=>Math.round((new Date(y,m,d)-td)/864e5);
+ const toX=dd(2026,11,25),toNY=dd(2027,0,1);
+ const xm=toNY<=0?`<b>С Новым 2027 годом!</b><span>Хорошей дороги домой.</span>`:`<b>${toX>0?`До Рождества — ${toX} дн.`:toX===0?"С Рождеством!":"Рождество позади"}</b><span>До Нового года — ${toNY} дн. Встречаем в Цюрихе, салют над озером около 00:20.</span>`;
+ $("view").innerHTML=`<section class="band hero" style="padding-bottom:20px"><div class="wrap">
+ <svg class="tree" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 6 L57 20 L72 21 L60 30 L64 44 L50 36 L36 44 L40 30 L28 21 L43 20Z" fill="#ffd36b"/><path d="M50 30 L78 66 L64 66 L86 96 L14 96 L36 66 L22 66Z" fill="#2f8f5b"/><path d="M50 30 L78 66 L64 66 L86 96 L50 96Z" fill="#23714a"/><rect x="44" y="96" width="12" height="14" fill="#7a4a2a"/><circle cx="40" cy="62" r="4" fill="#e63946"/><circle cx="60" cy="74" r="4" fill="#ffd36b"/><circle cx="34" cy="86" r="4" fill="#4ea8de"/><circle cx="66" cy="88" r="4" fill="#e63946"/><circle cx="50" cy="52" r="3.5" fill="#4ea8de"/></svg>
+ <h1>Гид поездки 23.12 — 01.01</h1>
+ <p>Маршрут на машине: Цюрих → Давос и Санкт-Мориц → Инсбрук → Зальцбург и Кёнигсзее → Вена → Прага → Цюрих. Нажми на город на карте или на вкладку сверху — откроется гид с прогулкой и историями.</p>
+ <div class="facts"><span><b>≈2 000 км</b>за 10 дней, оценка</span><span><b>4</b>страны: CH, AT, DE, CZ</span><span><b>7</b>гидов по городам</span></div>
+ <div class="xmas">${xm}</div>
+ </div></section>
+ <div id="map" role="region" aria-label="Карта маршрута"></div>
+ <div class="mapnote" id="mapnote">Линия — схема маршрута по основным дорогам, не навигатор. Подложка: © OpenStreetMap, © CARTO.</div>
+ <section class="band"><div class="wrap">
+ <h2>План по дням</h2>
+ <ol class="days">${DAYS.map(([d,w,id,t,n,km])=>{const c=C.find(x=>x.id===id);return `<li><div class="d">${d}<small>${w}</small></div><div class="w"><a href="#${id}">${t}</a><span>Ночь: ${n}</span></div><div class="km">${km?"≈"+km:"—"}</div><div class="bar"><i style="width:${km/max*100}%;background:${c.th.p}"></i></div></li>`}).join("")}</ol>
+ <ul class="note">
+ <li><b>Километры</b> — оценка по участкам маршрута. Самый длинный день — 31.12: ≈700 км, 7–8 часов с остановками.</li>
+ <li><b>Виньетки:</b> Швейцария, Австрия и Чехия. Чешская электронная — 300 крон на 10 дней, покупать только на edalnice.gov.cz. В Германии для легковых машин плата не нужна.</li>
+ <li><b>Аренда:</b> проверь в договоре, разрешён ли выезд в Чехию.</li>
+ </ul></div></section>`;
+ window.scrollTo(0,0);
+ if(typeof L==="undefined"){$("map").innerHTML='<p style="padding:20px">Карта не загрузилась: нет подключения к библиотеке карт. План по дням — ниже.</p>';return}
+ map=L.map("map",{scrollWheelZoom:false,tap:true}).setView([48.3,12.2],6);
+ const tl=L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",attribution:"© OpenStreetMap, © CARTO"}).addTo(map);
+ let errs=0;tl.on("tileerror",()=>{if(++errs===4)$("mapnote").textContent="Подложка карты не загрузилась — показана только схема маршрута. На сайте GitHub Pages карта видна полностью."});
+ const line=L.polyline(PATH,{color:"#23495a",weight:4,opacity:.85}).addTo(map);
+ L.polyline(PATH,{color:"#ff6f59",weight:2,opacity:.9,dashArray:"6 8"}).addTo(map);
+ C.forEach(c=>{const ic=L.divIcon({className:"",html:`<div class="pin" style="background:${c.th.p};color:${c.th.pi}">${c.i}</div>`,iconSize:[38,38],iconAnchor:c.id==="salzburg"?[34,30]:c.id==="koenigssee"?[4,6]:[19,19]});
+  L.marker(c.ll,{icon:ic,title:c.n,keyboard:true}).addTo(map).bindPopup(`<b>${c.n}</b><br>${c.d}<br>${c.intro.split(". ")[0]}.<br><a class="go" href="#${c.id}">Открыть гид</a>`)});
+ map.fitBounds(line.getBounds(),{padding:[24,24]});
+};
+
+const city=id=>{const c=C.find(x=>x.id===id);cur=c;theme(c.th);setTab(c.id);map=null;
+ const sh=!!short[c.id];const hasShort=c.stops.some(s=>s.short);
+ const tags=["Все",...new Set(c.more.map(m=>m[0]))];
+ $("view").innerHTML=`<section class="band hero" id="top"><div class="wrap">
+ <div class="when">${c.when}</div><h1>${c.n}</h1><p>${c.intro}</p>
+ <div class="facts">${c.facts.map(([b,t])=>`<span><b>${b}</b>${t}</span>`).join("")}</div>
+ <div class="prog"><div class="pbar"><i id="pbar"></i></div><b id="ptxt"></b></div>
+ </div>${mts}</section>
+ <div class="chips" id="chips"><a href="#${c.id}-tips">Советы</a><a href="#${c.id}-hist">История</a>${c.stops.map((s,i)=>(!sh||s.short)?`<a href="#${c.id}-${i+1}" id="c-${c.id}-${i+1}" title="${s.t}">${i+1}</a>`:"").join("")}<a href="#${c.id}-more">Истории и шутки</a><button class="sz" id="minus" aria-label="Уменьшить шрифт">A−</button><button id="plus" aria-label="Увеличить шрифт">A+</button></div>
+ <section class="band" id="${c.id}-tips"><div class="wrap"><ul class="tips">${c.tips.map(t=>`<li>${t}</li>`).join("")}</ul>
+ <p class="legend">Метки: «Факт» — по источникам внизу; «Легенда» и «Слух» — так рассказывают; «Расхождение» — источники спорят; «Шутка» — для настроения.</p>
+ ${hasShort?`<div class="tog"><button id="full" aria-pressed="${!sh}">Полная прогулка</button><button id="shortb" aria-pressed="${sh}">Короткая версия</button></div>`:""}</div></section>
+ <section class="band hist" id="${c.id}-hist"><div class="wrap"><h2>Коротко об истории</h2><ol class="tl">${c.tl.map(([y,t])=>`<li><b>${y}</b>${t}</li>`).join("")}</ol></div></section>
+ ${c.stops.map((s,i)=>{const n=i+1;const nx=c.stops.slice(i+1).find(x=>!sh||x.short);const ni=nx?c.stops.indexOf(nx)+1:0;return `<section class="band stop" id="${c.id}-${n}" ${sh&&!s.short?"hidden":""}><div class="wrap">
+ <div class="sh"><div class="num">${n}</div><div><h3>${s.t}</h3><div class="sub">${s.s}</div></div></div>
+ <div class="look"><b>Покажи</b>${s.look}</div>
+ <div class="say"><b>Рассказать</b>${s.say.map(p=>`<p>${p}</p>`).join("")}</div>
+ <div class="hook"><span class="tag">${s.hook[0]}</span>${s.hook[1]}</div>
+ <div class="row"><button class="btn" data-n="${c.id}-${n}">Отметить</button>${nx?`<a class="btn next" href="#${c.id}-${ni}">Дальше: ${nx.t}</a>`:`<a class="btn next" href="#${c.id}-more">Истории и шутки</a>`}</div>
+ </div></section>`}).join("")}
+ <section class="band more" id="${c.id}-more"><div class="wrap"><h2>Истории, факты, слухи и шутки</h2>
+ <div class="mf" id="mf">${tags.map(t=>`<button data-f="${t}" aria-pressed="${t==="Все"}">${t}</button>`).join("")}</div>
+ <div class="mg" id="mg"></div></div></section>
+ <footer class="band src"><div class="wrap"><h2>Источники</h2><ul>${c.src.map(([t,u])=>`<li><a href="${u}">${t}</a></li>`).join("")}</ul>
+ <div class="foot">${C.indexOf(c)<C.length-1?`<a class="btn next" style="margin-left:0" href="#${C[C.indexOf(c)+1].id}">Следующий город: ${C[C.indexOf(c)+1].n}</a>`:`<a class="btn next" style="margin-left:0" href="#map">К карте маршрута</a>`}<button class="btn" id="reset">Сбросить отметки города</button></div></div></footer>`;
+ filt="Все";drawMore();paint();
+};
+const drawMore=()=>{const c=cur;$("mg").innerHTML=c.more.filter(m=>filt==="Все"||m[0]===filt).map(([k,h,p])=>`<article><span class="tag">${k}</span><h4>${h}</h4><p>${p}</p></article>`).join("");
+ document.querySelectorAll("#mf button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filt))};
+const paint=()=>{const c=cur;if(!c)return;const sh=!!short[c.id];const list=c.stops.map((s,i)=>({s,n:c.id+"-"+(i+1)})).filter(x=>!sh||x.s.short);let k=0;
+ document.querySelectorAll("[data-n]").forEach(b=>{const on=!!done[b.dataset.n];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Пройдено ✓":"Отметить пройденным";const ch=$("c-"+b.dataset.n);if(ch)ch.classList.toggle("done",on)});
+ list.forEach(x=>{if(done[x.n])k++});$("pbar").style.width=(list.length?k/list.length*100:0)+"%";$("ptxt").textContent=`Пройдено ${k} из ${list.length}`};
 let fs=17;try{fs=+localStorage.getItem(KEY+"-fs")||17}catch(e){}
-const setFs=v=>{fs=Math.max(15,Math.min(23,v));document.documentElement.style.setProperty("--fs",fs+"px");try{localStorage.setItem(KEY+"-fs",fs)}catch(e){}};
+const setFs=v=>{fs=Math.max(15,Math.min(23,v));R.style.setProperty("--fs",fs+"px");try{localStorage.setItem(KEY+"-fs",fs)}catch(e){}};
 setFs(fs);
-document.getElementById("minus").addEventListener("click",()=>setFs(fs-1));
-document.getElementById("plus").addEventListener("click",()=>setFs(fs+1));
-paint();
-if(location.hash){const el=document.querySelector(location.hash);if(el)el.scrollIntoView()}
-addEventListener("claude:export",e=>e.detail.setRows("#stops",S.map((x,i)=>({"Остановка":(i+1)+". "+x.t,"Покажи":x.look,"Рассказать":x.say.join(" "),[x.hook[0]]:x.hook[1],"Вопрос":x.q,"Ответ":x.a,"Пройдено":done[i+1]?"да":"нет"}))));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){const n=b.dataset.n;if(done[n])delete done[n];else done[n]=1;save();paint();return}
+ const f=e.target.closest("[data-f]");if(f){filt=f.dataset.f;drawMore();return}
+ const t=e.target.closest("button");if(!t)return;
+ if(t.id==="minus")setFs(fs-1);else if(t.id==="plus")setFs(fs+1);
+ else if(t.id==="full"||t.id==="shortb"){short[cur.id]=t.id==="shortb";save();city(cur.id);$(cur.id+"-tips").scrollIntoView()}
+ else if(t.id==="reset"){cur.stops.forEach((s,i)=>delete done[cur.id+"-"+(i+1)]);save();paint()}});
+const route=()=>{const h=location.hash.slice(1);
+ const cid=C.find(x=>x.id===h)?h:(C.find(x=>h.startsWith(x.id+"-"))||{}).id;
+ if(!cid){if(cur||!map)home();return}
+ if(!cur||cur.id!==cid){if(map){map.remove();map=null}city(cid);if(h===cid)window.scrollTo(0,0)}
+ if(h!==cid){const el=$(h);if(el)el.scrollIntoView()}};
+addEventListener("hashchange",route);route();
+addEventListener("claude:export",e=>e.detail.setRows("#view",C.flatMap(c=>[...c.stops.map((s,i)=>({"Город":c.n,"Раздел":(i+1)+". "+s.t,"Текст":s.look+" "+s.say.join(" "),"Метка":s.hook[0]+": "+s.hook[1],"Пройдено":done[c.id+"-"+(i+1)]?"да":"нет"})),...c.more.map(m=>({"Город":c.n,"Раздел":m[0]+": "+m[1],"Текст":m[2],"Метка":m[0],"Пройдено":""}))])));
 }
 </script>
 </body>
